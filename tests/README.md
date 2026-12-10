@@ -1,0 +1,1 @@
+﻿# Softwaretest Zeiterfassungssystem - STZE
