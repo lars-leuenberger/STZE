@@ -1,0 +1,135 @@
+name: tests
+
+on:
+  schedule:
+    - cron: "0 4 * * *"      # daily 04:00 UTC
+  workflow_dispatch:         # manual start
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      TZ: Europe/Zurich
+      DOTNET_NOLOGO: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+      TEMPUS_LOCAL_URL: ${{ vars.TEMPUS_LOCAL_URL || 'http://127.0.0.1:5184' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: build
+        run: |
+          dotnet restore Tempus.sln
+          dotnet build Tempus.sln -c Release --no-restore
+
+      - name: start local instance
+        id: instance
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tempus-data" TestResults
+          cp Demodaten/tempus.sqlite3 "$RUNNER_TEMP/tempus-data/"
+          PORT="${TEMPUS_LOCAL_URL##*:}"
+          nohup dotnet run -c Release --no-build --no-launch-profile --project Tempus.Web -- \
+            --Port "$PORT" --DataDir "$RUNNER_TEMP/tempus-data" --NoBrowser true \
+            > "$RUNNER_TEMP/tempus.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS -o /dev/null "$TEMPUS_LOCAL_URL/"; then echo "Instance available after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          echo "Instance not available. Log:"; cat "$RUNNER_TEMP/tempus.log"; exit 1
+
+      - name: unit tests
+        id: unit
+        continue-on-error: true
+        run: >
+          dotnet test tests/Tempus.Core.Tests -c Release --no-build
+          --filter "Level=Unit"
+          --logger "trx;LogFileName=unit.trx" --results-directory TestResults
+
+      - name: api tests
+        id: api
+        continue-on-error: true
+        env:
+          TEMPUS_DEMO_PASSWORD: ${{ secrets.TEMPUS_DEMO_PASSWORD }}
+        run: >
+          dotnet test tests/Tempus.Api.Tests -c Release --no-build
+          --filter "Level=Api"
+          --logger "trx;LogFileName=api.trx" --results-directory TestResults
+
+      - name: e2e tests
+        id: e2e
+        continue-on-error: true
+        env:
+          TEMPUS_DEMO_PASSWORD: ${{ secrets.TEMPUS_DEMO_PASSWORD }}
+        run: >
+          dotnet test tests/Tempus.E2E.Tests -c Release --no-build
+          --filter "Level=E2E"
+          --logger "trx;LogFileName=e2e.trx" --results-directory TestResults
+
+      - name: access rights tests
+        id: access-rights
+        continue-on-error: true
+        env:
+          TEMPUS_BASE_URL: ${{ vars.TEMPUS_BASE_URL }}
+          TEMPUS_ENTRANCE_USER: ${{ secrets.TEMPUS_ENTRANCE_USER }}
+          TEMPUS_ENTRANCE_PASSWORD: ${{ secrets.TEMPUS_ENTRANCE_PASSWORD }}
+          TEMPUS_GROUP_PASSWORD: ${{ secrets.TEMPUS_GROUP_PASSWORD }}
+        run: >
+          dotnet test tests/Tempus.Api.Tests -c Release --no-build
+          --filter "Level=AccessRights"
+          --logger "trx;LogFileName=access-rights.trx" --results-directory TestResults
+
+      - name: summary
+        if: ${{ !cancelled() }}
+        env:
+          OUT_INSTANCE: ${{ steps.instance.outcome }}
+          OUT_UNIT: ${{ steps.unit.outcome }}
+          OUT_API: ${{ steps.api.outcome }}
+          OUT_E2E: ${{ steps.e2e.outcome }}
+          OUT_ACCESS_RIGHTS: ${{ steps.access-rights.outcome }}
+        run: |
+          mkdir -p TestResults
+          [ -f "$RUNNER_TEMP/tempus.log" ] && cp "$RUNNER_TEMP/tempus.log" TestResults/tempus-instance.log || true
+          attr() { grep -o '<Counters[^>]*>' "$1" | head -1 | grep -o " $2=\"[0-9]*\"" | grep -o '[0-9]*'; }
+          {
+            echo "## Test Summary"
+            echo "Commit \`${GITHUB_SHA::7}\` · local instance: \`$OUT_INSTANCE\`"
+            echo
+            echo "| Level | Status | Total | Passed | Failed |"
+            echo "|---|---|---|---|---|"
+            for s in unit api e2e access-rights; do
+              S=$(echo "$s" | tr a-z- A-Z_); var="OUT_$S"; f="TestResults/$s.trx"
+              if [ -f "$f" ]; then
+                echo "| $s | ${!var} | $(attr "$f" total) | $(attr "$f" passed) | $(attr "$f" failed) |"
+              else
+                echo "| $s | ${!var} | – | – | – (no trx file) |"
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            TestResults/**
+            tests/Tempus.E2E.Tests/bin/Release/net10.0/screenshots/**
+          if-no-files-found: warn
+
+      - name: error if step failed
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOMES: ${{ steps.instance.outcome }} ${{ steps.unit.outcome }} ${{ steps.api.outcome }} ${{ steps.e2e.outcome }} ${{ steps.access-rights.outcome }}
+        run: |
+          echo "Results (instance unit api e2e access-rights): $OUTCOMES"
+          case " $OUTCOMES " in *" failure "*) exit 1 ;; esac
