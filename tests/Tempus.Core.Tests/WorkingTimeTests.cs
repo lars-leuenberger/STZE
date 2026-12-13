@@ -1,11 +1,11 @@
 ﻿namespace Tempus.Core.Tests;
 
-public class ArbeitszeitTests
+public class WorkingTimeTests
 {
     [Fact(DisplayName = "TC-900 Nettoarbeitszeit berechnen")]
     [Trait("TC", "TC-900")]
-    [Trait("Stufe", "Unit")]
-    [Trait("Prio", "P1")]
+    [Trait("Level", "Unit")]
+    [Trait("Priority", "P1")]
     public void Calculate_NetWorkingHours_ReturnsCorrectResult()
     {
         Assert.Equal(240, Arbeitszeit.Netto(480, 750, 30));
