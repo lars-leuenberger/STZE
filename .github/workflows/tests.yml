@@ -132,15 +132,13 @@ jobs:
           # landing page
           cat > site/index.html <<EOF
           <!doctype html>
-          <html lang="en"><head><meta charset="utf-8"><title>Tempus test reports</title>
-          <style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem}li{margin:.5rem 0}</style>
+          <html lang="en"><head><meta charset="utf-8"><title>Tempus Test Report</title>
+          <style>body{font-family:calibri,sans-serif;display:flex;flex-direction:column;align-itmes:center}</style>
           </head><body>
-          <h1>Tempus test reports</h1>
-          <p>Last run: $(date -u '+%Y-%m-%d %H:%M UTC') &middot; commit <code>${GITHUB_SHA::7}</code></p>
-          <ul>
-            <li><a href="allure/">Test report (Allure)</a></li>
-            <li><a href="coverage/">Code coverage (unit tests)</a></li>
-          </ul>
+          <h1>Tempus Test Report</h1>
+          <p>Letzer Run: $(date -u '+%Y-%m-%d %H:%M UTC') - von commit <code>${GITHUB_SHA::7}</code></p>
+          <p><a href="allure/">Test Report (Allure)</a></p>
+          <p><a href="coverage/">Code coverage Report (unit tests)</a></p>
           </body></html>
           EOF
 
@@ -173,7 +171,7 @@ jobs:
           attr() { grep -o '<Counters[^>]*>' "$1" | head -1 | grep -o " $2=\"[0-9]*\"" | grep -o '[0-9]*'; }
           {
             echo "## Test Summary"
-            echo "Commit \`${GITHUB_SHA::7}\` · local instance: \`$OUT_INSTANCE\`"
+            echo "Commit \`${GITHUB_SHA::7}\`"
             echo
             echo "| Level | Status | Total | Passed | Failed |"
             echo "|---|---|---|---|---|"
@@ -188,7 +186,6 @@ jobs:
             if [ "$REPORT_PUBLISHED" = "true" ]; then
               echo
               echo "**Report:** https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
-              echo "([Allure](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/allure/) · [Coverage](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/coverage/))"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
