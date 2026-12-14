@@ -1,3 +1,5 @@
+using Allure.Net.Commons;
+using Allure.Xunit.Attributes;
 using System.Net;
 using System.Text.Json;
 using Tempus.TestSupport;
@@ -11,6 +13,8 @@ public sealed class LoginApiTests(TempusAppFixture app)
     [Trait("TC", "TC-901")]
     [Trait("Level", "Api")]
     [Trait("Priority", "P2")]
+    [AllureParentSuite("Api")]
+    [AllureSeverity(SeverityLevel.normal)]
     public async Task Login_WithValidCredentials_AllowsReadingState()
     {
         using var api = new TempusApiClient(app.BaseUrl);

@@ -1,4 +1,6 @@
 using System.Runtime.CompilerServices;
+using System.Text;
+using Allure.Net.Commons;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
 
@@ -40,8 +42,12 @@ public abstract class BrowserTestBase : IDisposable
         {
             var dir = Path.Combine(AppContext.BaseDirectory, "screenshots");
             Directory.CreateDirectory(dir);
-            ((ITakesScreenshot)Driver).GetScreenshot().SaveAsFile(Path.Combine(dir, name + ".png"));
-            File.WriteAllText(Path.Combine(dir, name + ".html"), $"<!-- {Driver.Url} -->\n{Driver.PageSource}");
+            var screenshot = ((ITakesScreenshot)Driver).GetScreenshot();
+            var html = $"<!-- {Driver.Url} -->\n{Driver.PageSource}";
+            screenshot.SaveAsFile(Path.Combine(dir, name + ".png"));
+            File.WriteAllText(Path.Combine(dir, name + ".html"), html);
+            AllureApi.AddAttachment("screenshot", "image/png", screenshot.AsByteArray, ".png");
+            AllureApi.AddAttachment("page source", "text/html", Encoding.UTF8.GetBytes(html), ".html");
         }
         catch (Exception) {}
     }

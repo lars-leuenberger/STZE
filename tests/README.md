@@ -1,4 +1,4 @@
-﻿# Software Test Time Tracking System - STZE
+﻿# Software Test Zeiterfassungssystem - STZE
 
 ## Structure
 
@@ -48,8 +48,37 @@ Results as a trx file: `--logger "trx;LogFileName=unit.trx" --results-directory 
 
 | File | Trigger | Content |
 | --- | --- | --- |
-| `.github/workflows/tests.yml` | daily 05:00 Swiss time, manual (`workflow_dispatch`) | Unit, API, E2E, access rights; one trx file per level in the artifact `test-results` |
+| `.github/workflows/tests.yml` | daily 05:00 Swiss time, manual (`workflow_dispatch`) | Unit, API, E2E, access rights; one trx file per level in the artifact `test-results`; publishes the reports (see below) |
 | `.github/workflows/pr-check.yml` | pull request to `main` | build only; the job `build` is the required check |
 
 Repository variables (Settings, Secrets and variables, Actions, Variables): `TEMPUS_BASE_URL`, optional `TEMPUS_LOCAL_URL`.
 Secrets: `TEMPUS_DEMO_PASSWORD`, `TEMPUS_ENTRANCE_USER`, `TEMPUS_ENTRANCE_PASSWORD`, `TEMPUS_GROUP_PASSWORD`.
+
+## Reports (GitHub Pages)
+
+Every run of `tests.yml` on `main` publishes one site to the branch `report`:
+
+| URL path | Content |
+| --- | --- |
+| `/` | Landing page with the links and the time of the last run |
+| `/allure/` | Allure 3 report of all levels, with trend history |
+| `/coverage/` | Code coverage of the unit tests (coverlet + ReportGenerator) |
+
+The link is also shown in the run summary. Runs started from another branch build the report but do not publish it.
+
+**One-time setup:** after the first run on `main` has created the branch `report`, open Settings, Pages, and choose "Deploy from a branch", branch `report`, folder `/ (root)`.
+
+How it works:
+
+- `Allure.Xunit` writes `allure-results/` next to each test assembly. The pipeline collects them and runs `allure generate` (configuration: `allurerc.json` in the repository root).
+- Trend history is the file `history.jsonl` on the `report` branch. The branch has a single commit that is force-pushed on every run, so the repository does not grow.
+- Coverage is collected only by the unit test step. Api and E2E tests start Tempus as a separate process, which coverlet does not measure.
+
+Rules for test cases (so that they appear correctly in the report):
+
+- The `DisplayName` (German, with the TC-ID) is the name in the report.
+- Next to the traits, set `[AllureParentSuite("<Level>")]` (top-level folder) and `[AllureSeverity(SeverityLevel.<...>)]`. Mapping: P1 is `critical`, P2 is `normal`, P3 is `minor`. Usings: `Allure.Xunit.Attributes` and `Allure.Net.Commons`.
+- `xunit.runner.visualstudio` is pinned to 2.8.2. Version 3.x prevents Allure from writing results (no error, just an empty report). Do not update it without testing.
+
+Run Allure locally (needs Node.js): collect the folders `tests/*/bin/Release/net10.0/allure-results`, then `npx allure@3.34.1 generate --clean <folder>` and `npx allure open`.
+
