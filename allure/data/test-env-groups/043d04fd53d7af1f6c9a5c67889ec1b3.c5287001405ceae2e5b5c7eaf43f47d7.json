@@ -1,0 +1,1 @@
+{"id":"043d04fd53d7af1f6c9a5c67889ec1b3.c5287001405ceae2e5b5c7eaf43f47d7","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Iso_Date_ReturnsPaddedIsoText(System.Int32,System.Int32,System.Int32,System.String)","name":"TC-061 Datum als ISO-Text ausgeben","status":"passed","testResultsByEnv":{"default":"72d820477e9e1e96cc41cd1dd92a8255"}}

@@ -1,0 +1,1 @@
+{"id":"0cf0e065f0f10111b3737a3c6c82bdd1.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.TimerApiTests.Timer_StartDiscardAndStop_BooksOnlyAfterAFullMinute()","name":"TC-014 Stempeluhr: starten, doppelt starten, verwerfen und nach einer vollen Minute stoppen","status":"passed","testResultsByEnv":{"default":"0560a9f16c55fc1a7b255f8aac84a908"}}

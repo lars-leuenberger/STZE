@@ -1,0 +1,1 @@
+{"id":"8cdde6d83f99ac1486a8e08471c1552e.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.BookingApiTests.Booking_Conflicts_AreRejected()","name":"TC-012 Überschneidung und Konflikte: eigene Buchung, laufende Stempeluhr, bewilligte Abwesenheit","status":"passed","testResultsByEnv":{"default":"dd1dcb37ccc03fada26992d29eea7ab5"}}

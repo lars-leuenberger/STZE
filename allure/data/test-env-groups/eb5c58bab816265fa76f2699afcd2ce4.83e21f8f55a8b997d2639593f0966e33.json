@@ -1,0 +1,1 @@
+{"id":"eb5c58bab816265fa76f2699afcd2ce4.83e21f8f55a8b997d2639593f0966e33","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Berechne_NoAbsence_ReturnsDifferenceWithoutCredit(System.Int32,System.Int32,System.Int32)","name":"TC-017 Tageswert ohne Abwesenheit","status":"passed","testResultsByEnv":{"default":"7e4af6daccf4326b7e1ae2346536cc4c"}}

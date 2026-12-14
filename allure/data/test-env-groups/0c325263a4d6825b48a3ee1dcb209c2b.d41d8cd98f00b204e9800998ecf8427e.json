@@ -1,0 +1,1 @@
+{"id":"0c325263a4d6825b48a3ee1dcb209c2b.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.AccountApiTests.CreateAccount_ChecksLoginFormatUniquenessAndOpeningBalance()","name":"TC-057 Konto anlegen: Login und Anfangssaldo","status":"failed","testResultsByEnv":{"default":"a6983747675cc78a91eecf21133935ac"}}

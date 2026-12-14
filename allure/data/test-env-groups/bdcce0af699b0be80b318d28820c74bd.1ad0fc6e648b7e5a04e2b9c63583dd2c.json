@@ -1,0 +1,1 @@
+{"id":"bdcce0af699b0be80b318d28820c74bd.1ad0fc6e648b7e5a04e2b9c63583dd2c","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Datum_BoundaryDate_ReturnsDate(System.String,System.Int32,System.Int32,System.Int32)","name":"TC-006 Gültiges Datum an den Grenzen einlesen","status":"passed","testResultsByEnv":{"default":"6f7aa4668e9781a7fe3eff3d754838f4"}}

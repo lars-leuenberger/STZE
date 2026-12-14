@@ -1,0 +1,1 @@
+{"id":"901bd26522c33e6ed205580e4ce3ab70.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.EmployeeAccessTests.Employee_OwnData_AllowedAndForeignDataDenied()","name":"TC-039 Mitarbeit: eigene Daten erlaubt, fremde verweigert","status":"passed","testResultsByEnv":{"default":"7843e7727165738fd2d55553e6acd068"}}

@@ -1,0 +1,618 @@
+{
+  "testCase": "TC-053",
+  "runId": "49834208235-1",
+  "baseUrl": "https://g05.ina3a.gbssg.ch",
+  "oracle": {
+    "successfulBookingRequests": 5711,
+    "bookingsFound": 5711,
+    "ok": true
+  },
+  "p95": 233.9001074,
+  "failedRate": 0,
+  "requests": 23084,
+  "thresholds": {
+    "checks{phase:load} rate>0.99": true,
+    "http_req_failed{phase:load} rate<0.01": true,
+    "bookings_ok count>0": true,
+    "http_req_duration{phase:load} p(95)<2000": true
+  },
+  "raw": {
+    "root_group": {
+      "path": "",
+      "id": "d41d8cd98f00b204e9800998ecf8427e",
+      "groups": [
+        {
+          "name": "teardown",
+          "path": "::teardown",
+          "id": "a8a9942382e8ffe2e56ef29e664b8229",
+          "groups": [],
+          "checks": [
+            {
+              "fails": 0,
+              "name": "cleanup 204",
+              "path": "::teardown::cleanup 204",
+              "id": "0257dbdc67613cd1fcd2f2e34090d506",
+              "passes": 5711
+            }
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "passes": 40,
+          "fails": 0,
+          "name": "login 204",
+          "path": "::login 204",
+          "id": "7ea34678842077b3139a51088aaf09e1"
+        },
+        {
+          "fails": 0,
+          "name": "booking 204",
+          "path": "::booking 204",
+          "id": "3951c5271594099d5a1b78d32d717c73",
+          "passes": 5711
+        },
+        {
+          "fails": 0,
+          "name": "journal 200",
+          "path": "::journal 200",
+          "id": "6191e84a2e8887124e0e6dd32f83209a",
+          "passes": 5711
+        },
+        {
+          "id": "b3f0b123829fe79f320b3448a8131945",
+          "passes": 5711,
+          "fails": 0,
+          "name": "monthly evaluation 200",
+          "path": "::monthly evaluation 200"
+        }
+      ],
+      "name": ""
+    },
+    "options": {
+      "summaryTrendStats": [
+        "avg",
+        "min",
+        "med",
+        "max",
+        "p(90)",
+        "p(95)"
+      ],
+      "summaryTimeUnit": "",
+      "noColor": false
+    },
+    "state": {
+      "isStdOutTTY": false,
+      "isStdErrTTY": false,
+      "testRunDurationMs": 402622.154892
+    },
+    "metrics": {
+      "checks{phase:load}": {
+        "contains": "default",
+        "values": {
+          "rate": 1,
+          "passes": 17173,
+          "fails": 0
+        },
+        "thresholds": {
+          "rate>0.99": {
+            "ok": true
+          }
+        },
+        "type": "rate"
+      },
+      "http_req_sending": {
+        "contains": "time",
+        "values": {
+          "max": 1.731105,
+          "p(90)": 0.08302830000000001,
+          "p(95)": 0.09811684999999994,
+          "avg": 0.07398830930514666,
+          "min": 0.014737,
+          "med": 0.057221499999999995
+        },
+        "type": "trend"
+      },
+      "data_received": {
+        "type": "counter",
+        "contains": "data",
+        "values": {
+          "count": 234125612,
+          "rate": 581502.0588293314
+        }
+      },
+      "iteration_duration": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(95)": 2005.290102,
+          "avg": 2108.6701692524944,
+          "min": 1842.087118,
+          "med": 1967.899408,
+          "max": 24118.632427,
+          "p(90)": 1984.895386
+        }
+      },
+      "http_req_failed{phase:load}": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 17173
+        },
+        "thresholds": {
+          "rate<0.01": {
+            "ok": true
+          }
+        }
+      },
+      "http_req_receiving": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 26.504727964910934,
+          "min": 0.010549,
+          "med": 0.0794975,
+          "max": 342.702285,
+          "p(90)": 111.6287044,
+          "p(95)": 112.0411249
+        }
+      },
+      "data_sent": {
+        "contains": "data",
+        "values": {
+          "count": 2517968,
+          "rate": 6253.9231122922765
+        },
+        "type": "counter"
+      },
+      "http_req_tls_handshaking": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0.21404923232542017,
+          "min": 0,
+          "med": 0,
+          "max": 122.043413
+        }
+      },
+      "http_req_blocked": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 0.46027562471838823,
+          "min": 0.0001,
+          "med": 0.000341,
+          "max": 1009.300556,
+          "p(90)": 0.000461,
+          "p(95)": 0.000521
+        }
+      },
+      "vus_max": {
+        "values": {
+          "value": 40,
+          "min": 40,
+          "max": 40
+        },
+        "type": "gauge",
+        "contains": "default"
+      },
+      "http_req_duration": {
+        "values": {
+          "p(95)": 280.39809694999997,
+          "avg": 197.1951468800477,
+          "min": 111.262544,
+          "med": 137.89449150000002,
+          "max": 11483.486921,
+          "p(90)": 263.54144870000005
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "bookings_ok": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 5711,
+          "rate": 14.184515011430326
+        },
+        "thresholds": {
+          "count>0": {
+            "ok": true
+          }
+        }
+      },
+      "http_req_duration{expected_response:true}": {
+        "contains": "time",
+        "values": {
+          "min": 111.262544,
+          "med": 137.89449150000002,
+          "max": 11483.486921,
+          "p(90)": 263.54144870000005,
+          "p(95)": 280.39809694999997,
+          "avg": 197.1951468800477
+        },
+        "type": "trend"
+      },
+      "http_req_connecting": {
+        "values": {
+          "max": 112.486672,
+          "p(90)": 0,
+          "p(95)": 0,
+          "avg": 0.2005422736960665,
+          "min": 0,
+          "med": 0
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "http_req_duration{phase:load}": {
+        "values": {
+          "avg": 178.83680416333885,
+          "min": 111.262544,
+          "med": 120.410864,
+          "max": 11483.486921,
+          "p(90)": 231.559673,
+          "p(95)": 233.9001074
+        },
+        "thresholds": {
+          "p(95)<2000": {
+            "ok": true
+          }
+        },
+        "type": "trend",
+        "contains": "time"
+      },
+      "vus": {
+        "type": "gauge",
+        "contains": "default",
+        "values": {
+          "max": 40,
+          "value": 0,
+          "min": 0
+        }
+      },
+      "checks": {
+        "values": {
+          "rate": 1,
+          "passes": 22884,
+          "fails": 0
+        },
+        "type": "rate",
+        "contains": "default"
+      },
+      "http_reqs": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 23084,
+          "rate": 57.334152429321946
+        }
+      },
+      "iterations": {
+        "type": "counter",
+        "contains": "default",
+        "values": {
+          "count": 5711,
+          "rate": 14.184515011430326
+        }
+      },
+      "http_req_waiting": {
+        "type": "trend",
+        "contains": "time",
+        "values": {
+          "avg": 170.61643060583074,
+          "min": 111.171534,
+          "med": 119.3204155,
+          "max": 11483.343344,
+          "p(90)": 263.33754080000006,
+          "p(95)": 280.2884825
+        }
+      },
+      "bookings_found": {
+        "values": {
+          "count": 5711,
+          "rate": 14.184515011430326
+        },
+        "type": "counter",
+        "contains": "default"
+      },
+      "http_req_failed": {
+        "type": "rate",
+        "contains": "default",
+        "values": {
+          "rate": 0,
+          "passes": 0,
+          "fails": 23084
+        }
+      }
+    },
+    "setup_data": {
+      "accounts": [
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "martina.mueller2",
+          "personId": 10,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "stefan.meier",
+          "personId": 11,
+          "projectId": 2
+        },
+        {
+          "day": "2026-12-15",
+          "login": "stefan.meier2",
+          "personId": 12,
+          "projectId": 2,
+          "baseline": 0
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "chiara.bernasconi",
+          "personId": 13,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "dario.huber",
+          "personId": 14,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "aylin.yilmaz",
+          "personId": 15,
+          "projectId": 2
+        },
+        {
+          "login": "silvan.brunner",
+          "personId": 16,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "lea.morel",
+          "personId": 17,
+          "projectId": 2
+        },
+        {
+          "login": "noemi.gasser",
+          "personId": 18,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "david.kuenzler",
+          "personId": 19
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "valentina.bianchi",
+          "personId": 20,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "jan.widmer",
+          "personId": 21,
+          "projectId": 2
+        },
+        {
+          "login": "miriam.graf",
+          "personId": 22,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "fabian.suter",
+          "personId": 23,
+          "projectId": 2
+        },
+        {
+          "login": "sara.haddad",
+          "personId": 24,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "login": "tim.albrecht",
+          "personId": 25,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "olivia.zeller",
+          "personId": 26,
+          "projectId": 2
+        },
+        {
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "pascal.lehmann",
+          "personId": 27
+        },
+        {
+          "login": "elif.demir",
+          "personId": 28,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "simon.rueegg",
+          "personId": 29,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "laura.fontana",
+          "personId": 30,
+          "projectId": 2
+        },
+        {
+          "login": "benjamin.ott",
+          "personId": 31,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "amelie.dubois",
+          "personId": 32,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "tobias.faessler",
+          "personId": 33,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "linda.ackermann",
+          "personId": 34,
+          "projectId": 2
+        },
+        {
+          "personId": 35,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "enzo.ricci"
+        },
+        {
+          "personId": 36,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "melanie.egger"
+        },
+        {
+          "day": "2026-12-15",
+          "login": "levin.ammann",
+          "personId": 37,
+          "projectId": 2,
+          "baseline": 0
+        },
+        {
+          "personId": 38,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "selina.buechel"
+        },
+        {
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "adrian.moser",
+          "personId": 39
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "nadine.wyss",
+          "personId": 40,
+          "projectId": 2
+        },
+        {
+          "login": "matteo.deluca",
+          "personId": 41,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15"
+        },
+        {
+          "personId": 42,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "jasmin.hofer"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "lukas.steiner",
+          "personId": 43,
+          "projectId": 2
+        },
+        {
+          "personId": 44,
+          "projectId": 2,
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "ana.petrovic"
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "celine.favre",
+          "personId": 45,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "nico.wenger",
+          "personId": 46,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "vanessa.roth",
+          "personId": 47,
+          "projectId": 2
+        },
+        {
+          "baseline": 0,
+          "day": "2026-12-15",
+          "login": "manuel.ziegler",
+          "personId": 48,
+          "projectId": 2
+        },
+        {
+          "day": "2026-12-15",
+          "login": "eva.hartmann",
+          "personId": 49,
+          "projectId": 2,
+          "baseline": 0
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"id":"ed09fc0032dbeb5c922528c01e915c51.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.TimerApiTests.Timer_StoppedAfterMidnight_SplitsBookingAtDayBoundary()","name":"TC-016 Stoppen über Mitternacht","status":"passed","testResultsByEnv":{"default":"fe9a68f875b723330e5121c57dfdd015"}}

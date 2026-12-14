@@ -1,0 +1,1 @@
+{"id":"b5e9a90488fa32d244a25b7d67f552b0.b81280b4013e42cb7451b8732da32e10","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Minute_BoundaryTime_ReturnsMinutes(System.String,System.Boolean,System.Int32)","name":"TC-006 Gültige Uhrzeit an den Grenzen einlesen","status":"passed","testResultsByEnv":{"default":"77869f00c6fb21df5d7881b5347088da"}}

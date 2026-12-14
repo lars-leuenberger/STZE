@@ -1,0 +1,1 @@
+{"id":"7168c657cb7eb0579d777207550a1fd3.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.EmployeeAccessTests.Employee_AuditLog_VisibleOnlyForOwnerAndHr()","name":"TC-046 Einsicht ins Änderungsprotokoll nur für eigene Daten und Personalbüro","status":"passed","testResultsByEnv":{"default":"16f9fd2b04459f8115e7450c62cf3bbd"}}

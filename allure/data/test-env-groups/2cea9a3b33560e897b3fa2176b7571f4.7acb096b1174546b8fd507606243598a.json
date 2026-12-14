@@ -1,0 +1,1 @@
+{"id":"2cea9a3b33560e897b3fa2176b7571f4.7acb096b1174546b8fd507606243598a","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Wochentag_DayOfWeek_ReturnsIndexStartingAtMonday(System.Int32,System.Int32,System.Int32,System.Int32)","name":"TC-060 Wochentag Montag bis Sonntag","status":"passed","testResultsByEnv":{"default":"116848533e38ec5e5c745c17a2bf0686"}}

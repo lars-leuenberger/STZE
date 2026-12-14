@@ -1,0 +1,1 @@
+{"id":"dc2f8615edc56e2bdcfe364e98216af6.b5f7b71e0f88b591c7ddfdf528d65798","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Datum_InvalidDate_ThrowsFachfehler(System.String)","name":"TC-006 Ungültiges Datum an den Grenzen abweisen","status":"passed","testResultsByEnv":{"default":"d5af663dd81b11daaddcb8e6641a28c0"}}

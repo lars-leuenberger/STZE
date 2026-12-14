@@ -1,0 +1,1 @@
+{"id":"535db184ea783336a713ce4fc1864285.eb3cebba66390f26aac25f4a4a3738a6","fullName":"Tempus.Core.Tests:Tempus.Core.Tests.ArbeitszeitTests.Minute_InvalidTime_ThrowsFachfehler(System.String,System.Boolean)","name":"TC-006 Ungültige Uhrzeit an den Grenzen abweisen","status":"passed","testResultsByEnv":{"default":"5894c39a8445710aaafebb02c8eef33d"}}

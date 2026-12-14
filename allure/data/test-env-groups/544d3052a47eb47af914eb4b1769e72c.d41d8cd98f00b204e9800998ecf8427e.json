@@ -1,0 +1,1 @@
+{"id":"544d3052a47eb47af914eb4b1769e72c.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.BookingApiTests.Booking_InvalidData_IsRejectedAndKeepsJournal()","name":"TC-008 Ungültige Buchungsdaten abweisen: Arbeitstag, Notizlänge, Pause und Änderung","status":"passed","testResultsByEnv":{"default":"725a6436748a6b96569807c9b5c8e34b"}}

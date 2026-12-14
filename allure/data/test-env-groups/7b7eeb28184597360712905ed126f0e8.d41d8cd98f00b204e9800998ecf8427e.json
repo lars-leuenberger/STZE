@@ -1,0 +1,1 @@
+{"id":"7b7eeb28184597360712905ed126f0e8.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.EmployeeAccessTests.Employee_WithoutValidSession_Denied()","name":"TC-045 Ohne gültige Sitzung kein Zugriff","status":"passed","testResultsByEnv":{"default":"d80e271c6f8e4a57dc0cfea403e63577"}}

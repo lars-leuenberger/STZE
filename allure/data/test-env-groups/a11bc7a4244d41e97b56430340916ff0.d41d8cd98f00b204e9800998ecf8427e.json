@@ -1,0 +1,1 @@
+{"id":"a11bc7a4244d41e97b56430340916ff0.d41d8cd98f00b204e9800998ecf8427e","fullName":"Tempus.Api.Tests:Tempus.Api.Tests.BookingApiTests.Booking_Lifecycle_KeepsJournalAndProjectReportConsistent()","name":"TC-003 Buchung speichern, in Journal und Projektbericht prüfen, ändern und löschen","status":"passed","testResultsByEnv":{"default":"8af75a1b7edc731863f0af48109b0996"}}
