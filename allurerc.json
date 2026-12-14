@@ -1,0 +1,6 @@
+{
+  "name": "Tempus Tests",
+  "output": "./site/allure",
+  "historyPath": "./site/history.jsonl",
+  "historyLimit": 60
+}

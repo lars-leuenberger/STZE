@@ -6,7 +6,7 @@ on:
   workflow_dispatch:         # manual start
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   tests:
@@ -53,6 +53,7 @@ jobs:
         run: >
           dotnet test tests/Tempus.Core.Tests -c Release --no-build
           --filter "Level=Unit"
+          --collect:"XPlat Code Coverage"
           --logger "trx;LogFileName=unit.trx" --results-directory TestResults
 
       - name: api tests
@@ -88,6 +89,75 @@ jobs:
           --filter "Level=AccessRights"
           --logger "trx;LogFileName=access-rights.trx" --results-directory TestResults
 
+      - name: publish report
+        id: report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+
+          # collect the Allure results
+          mkdir -p allure-results
+          cp tests/*/bin/Release/net10.0/allure-results/* allure-results/ 2>/dev/null || echo "No Allure results found"
+
+          # tools
+          npm install -g allure@3.34.1
+          dotnet tool install -g dotnet-reportgenerator-globaltool
+          export PATH="$PATH:$HOME/.dotnet/tools"
+
+          # check out report branch
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" report >/dev/null 2>&1; then
+            git clone --depth 1 --branch report "$REMOTE" site
+          else
+            git init -b report site
+            git -C site remote add origin "$REMOTE"
+          fi
+          touch site/.nojekyll
+
+          # Allure report
+          allure generate --clean allure-results
+
+          # coverage report
+          rm -rf site/coverage
+          if ls TestResults/*/coverage.cobertura.xml >/dev/null 2>&1; then
+            reportgenerator -reports:"TestResults/*/coverage.cobertura.xml" -targetdir:site/coverage -reporttypes:Html
+          else
+            echo "No coverage file found, skipping coverage report"
+          fi
+
+          # landing page
+          cat > site/index.html <<EOF
+          <!doctype html>
+          <html lang="en"><head><meta charset="utf-8"><title>Tempus test reports</title>
+          <style>body{font-family:system-ui,sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem}li{margin:.5rem 0}</style>
+          </head><body>
+          <h1>Tempus test reports</h1>
+          <p>Last run: $(date -u '+%Y-%m-%d %H:%M UTC') &middot; commit <code>${GITHUB_SHA::7}</code></p>
+          <ul>
+            <li><a href="allure/">Test report (Allure)</a></li>
+            <li><a href="coverage/">Code coverage (unit tests)</a></li>
+          </ul>
+          </body></html>
+          EOF
+
+          # publish
+          if [ "$PUBLISH" != "true" ]; then echo "Not on main, report is not published."; exit 0; fi
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git commit --amend -m "report ${GITHUB_SHA::7}"
+          else
+            git commit -m "report ${GITHUB_SHA::7}"
+          fi
+          git push --force origin report
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
       - name: summary
         if: ${{ !cancelled() }}
         env:
@@ -96,6 +166,7 @@ jobs:
           OUT_API: ${{ steps.api.outcome }}
           OUT_E2E: ${{ steps.e2e.outcome }}
           OUT_ACCESS_RIGHTS: ${{ steps.access-rights.outcome }}
+          REPORT_PUBLISHED: ${{ steps.report.outputs.published }}
         run: |
           mkdir -p TestResults
           [ -f "$RUNNER_TEMP/tempus.log" ] && cp "$RUNNER_TEMP/tempus.log" TestResults/tempus-instance.log || true
@@ -114,6 +185,11 @@ jobs:
                 echo "| $s | ${!var} | – | – | – (no trx file) |"
               fi
             done
+            if [ "$REPORT_PUBLISHED" = "true" ]; then
+              echo
+              echo "**Report:** https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/"
+              echo "([Allure](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/allure/) · [Coverage](https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/coverage/))"
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: upload results
@@ -129,7 +205,7 @@ jobs:
       - name: error if step failed
         if: ${{ !cancelled() }}
         env:
-          OUTCOMES: ${{ steps.instance.outcome }} ${{ steps.unit.outcome }} ${{ steps.api.outcome }} ${{ steps.e2e.outcome }} ${{ steps.access-rights.outcome }}
+          OUTCOMES: ${{ steps.instance.outcome }} ${{ steps.unit.outcome }} ${{ steps.api.outcome }} ${{ steps.e2e.outcome }} ${{ steps.access-rights.outcome }} ${{ steps.report.outcome }}
         run: |
-          echo "Results (instance unit api e2e access-rights): $OUTCOMES"
+          echo "Results (instance unit api e2e access-rights report): $OUTCOMES"
           case " $OUTCOMES " in *" failure "*) exit 1 ;; esac

@@ -1,3 +1,5 @@
+using Allure.Net.Commons;
+using Allure.Xunit.Attributes;
 using Tempus.TestSupport;
 
 namespace Tempus.Api.Tests;
@@ -9,6 +11,8 @@ public sealed class AccessRightsTests
     [Trait("TC", "TC-903")]
     [Trait("Level", "AccessRights")]
     [Trait("Priority", "P1")]
+    [AllureParentSuite("AccessRights")]
+    [AllureSeverity(SeverityLevel.critical)]
     public async Task Employee_CannotReadHrHours_ButHrCan()
     {
         var month = DateTime.Today.ToString("yyyy-MM");

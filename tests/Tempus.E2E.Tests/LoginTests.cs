@@ -1,3 +1,5 @@
+using Allure.Net.Commons;
+using Allure.Xunit.Attributes;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
 using Tempus.TestSupport;
@@ -18,6 +20,8 @@ public sealed class LoginTests : BrowserTestBase
     [Trait("TC", "TC-902")]
     [Trait("Level", "E2E")]
     [Trait("Priority", "P1")]
+    [AllureParentSuite("E2E")]
+    [AllureSeverity(SeverityLevel.critical)]
     public void Login_WithValidCredentials_ShowsOverview() => Run(() =>
     {
         var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
