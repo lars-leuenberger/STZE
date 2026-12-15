@@ -2,8 +2,8 @@ name: tests
 
 on:
   schedule:
-    - cron: "0 4 * * *"      # daily 04:00 UTC
-  workflow_dispatch:         # manual start
+    - cron: "17 3 * * *" # daily 03:17 UTC
+  workflow_dispatch: # manual start
 
 permissions:
   contents: write
