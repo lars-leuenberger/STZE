@@ -24,3 +24,7 @@ export const RUN_ID = __ENV.LOAD_RUN_ID || 'local';
 export const NOTE = `k6-${RUN_ID}`;
 
 export const CLEANUP = (__ENV.LOAD_CLEANUP || 'true') !== 'false';
+
+export const LOGIN_STAGGER_SECONDS = Number(__ENV.LOAD_LOGIN_STAGGER || 0.5);
+
+export const MAX_ERROR_RATE = Number(__ENV.LOAD_MAX_ERROR_RATE || 0.01);
