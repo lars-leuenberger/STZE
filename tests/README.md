@@ -27,6 +27,7 @@ The four example tests `TC-900` to `TC-903` are pipeline smoke tests. They get r
 | --- | --- | --- |
 | `TEMPUS_DEMO_PASSWORD` | Api, E2E | Demo password of the local instance (see the README in the repository root) |
 | `TEMPUS_LOCAL_URL` | Api, E2E | Address of an already running local instance, e.g. `http://127.0.0.1:5184`. **Not set**: the tests start their own instance with a fresh copy of the demo data |
+| `TEMPUS_LOCAL_DATA_DIR` | Api | Data directory of the instance behind `TEMPUS_LOCAL_URL`. Only TC-016 needs it (backdates the timer in the database). Not needed when the tests start their own instance |
 | `TEMPUS_BASE_URL` | AccessRights | Address of the group server |
 | `TEMPUS_ENTRANCE_USER`, `TEMPUS_ENTRANCE_PASSWORD` | AccessRights | Entrance credentials (HTTP Basic Auth) of the group server |
 | `TEMPUS_GROUP_PASSWORD` | AccessRights | Initial password of the accounts on the group server |
