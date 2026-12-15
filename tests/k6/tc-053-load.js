@@ -1,13 +1,3 @@
-// TC-053 Response time and stability under load (Lastsoll A-09).
-//
-// 40 virtual users (one per employee account) for 5 minutes: log in, book, load journal, load monthly evaluation.
-// Each account books gapless 5-minute intervals on one past day.
-//
-// Isolation and idempotence on a server that cannot be reset:
-//  - setup() picks, per account, the latest past day without any booking (and without closed month or absence).
-//    A rerun therefore never collides with the data of an earlier run.
-//  - every booking carries the note "k6-<run id>". teardown() counts them (oracle) and deletes them again.
-//  - the check "bookings found == successful booking requests" compares only this run, never absolute numbers.
 import { check, sleep } from 'k6';
 import { Counter } from 'k6/metrics';
 import exec from 'k6/execution';
@@ -17,8 +7,8 @@ import {
 import { newSession, login, readState, createEntry, deleteEntries } from './lib/api.js';
 import { SLOTS_PER_DAY, SLOT_MINUTES, clock, addDays, monthOf, previousMonth } from './lib/time.js';
 
-const bookingsOk = new Counter('bookings_ok'); // successful booking requests
-const bookingsFound = new Counter('bookings_found'); // bookings of this run counted in teardown
+const bookingsOk = new Counter('bookings_ok');
+const bookingsFound = new Counter('bookings_found');
 
 export const options = {
   scenarios: {
@@ -35,10 +25,9 @@ export const options = {
     'checks{phase:load}': ['rate==1'],
     bookings_ok: ['count>0'],
   },
-  // Generous on purpose: setup logs in and reads 2 months per account, teardown counts and deletes about 190 bookings per account.
   setupTimeout: '10m',
   teardownTimeout: '20m',
-  batch: 50, // parallel requests of http.batch (teardown cleanup)
+  batch: 50,
   batchPerHost: 50,
 };
 
@@ -46,7 +35,6 @@ const LOAD = { phase: 'load' };
 const SETUP = { phase: 'setup' };
 const TEARDOWN = { phase: 'teardown' };
 
-// Per virtual user (the module is evaluated once per VU).
 let session = null;
 let slot = 0;
 
@@ -80,7 +68,6 @@ export function setup() {
   for (const user of LOGINS) {
     const s = newSession();
     loginOrFail(s, user, SETUP);
-    // Without a month the state endpoint returns the current month.
     const current = parse(readState(s, undefined, undefined, SETUP));
     if (!current) throw new Error(`State of ${user} not readable`);
     const states = { current };
@@ -150,7 +137,6 @@ export function teardown(data) {
     for (const entry of own) toDelete.push({ session: s, id: entry.id });
   }
   if (!CLEANUP) return;
-  // Parallel cleanup of all accounts, in chunks so that one batch call stays reasonably small.
   const chunk = 500;
   for (let i = 0; i < toDelete.length; i += chunk) {
     const responses = deleteEntries(toDelete.slice(i, i + chunk), TEARDOWN);

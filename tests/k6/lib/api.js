@@ -2,8 +2,6 @@ import http from 'k6/http';
 import encoding from 'k6/encoding';
 import { BASE_URL, ENTRANCE_USER, ENTRANCE_PASSWORD, GROUP_PASSWORD } from './config.js';
 
-// Every session has its own cookie jar, so one virtual user can hold several logins
-// (setup and teardown log in with all accounts).
 export function newSession() {
   return { jar: new http.CookieJar() };
 }
@@ -41,7 +39,6 @@ export function createEntry(session, entry, tags) {
   return request(session, 'POST', '/api/entries', entry, tags);
 }
 
-// Deletes many bookings in parallel (http.batch). Each item is { session, id }, so one batch can span all accounts.
 export function deleteEntries(items, tags) {
   const requests = items.map((item) => ({
     method: 'DELETE',

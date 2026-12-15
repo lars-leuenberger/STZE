@@ -1,5 +1,3 @@
-// Date and time helpers. Dates are ISO strings (yyyy-MM-dd), calculated in UTC to avoid time zone effects.
-
 export const SLOT_MINUTES = 5;
 export const SLOTS_PER_DAY = (24 * 60) / SLOT_MINUTES; // 288
 

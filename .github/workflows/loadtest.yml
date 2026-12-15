@@ -1,7 +1,5 @@
 name: loadtest
 
-# TC-053: load test with k6 against the group server. Manual start only, it takes about 8 minutes
-# and writes bookings (which it deletes again at the end).
 on:
   workflow_dispatch:
     inputs:
@@ -12,7 +10,6 @@ on:
 permissions:
   contents: write
 
-# Group server and report branch are shared with tests.yml: never run both at the same time.
 concurrency:
   group: tempus-shared
   cancel-in-progress: false
@@ -41,7 +38,7 @@ jobs:
         continue-on-error: true
         env:
           K6_WEB_DASHBOARD: "true"
-          K6_WEB_DASHBOARD_PORT: "-1" # write the HTML report, no live server
+          K6_WEB_DASHBOARD_PORT: "-1"
           K6_WEB_DASHBOARD_EXPORT: k6-results/index.html
         run: |
           mkdir -p k6-results
@@ -79,12 +76,12 @@ jobs:
           fi
           touch site/.nojekyll
 
-          # only the k6 subpage is replaced, allure/ and coverage/ stay as they are
+          # only the k6 subpage is replaced
           rm -rf site/k6
           mkdir -p site/k6
           cp k6-results/index.html k6-results/summary.json site/k6/
 
-          # link on the landing page (tests.yml writes it too, once /k6/ exists)
+          # link on home page
           if [ -f site/index.html ] && ! grep -q 'href="k6/"' site/index.html; then
             sed -i 's#</body>#<p><a href="k6/">Lasttest (k6, TC-053)</a></p>\n</body>#' site/index.html
           fi
