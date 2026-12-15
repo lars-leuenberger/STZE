@@ -1,0 +1,213 @@
+ID;Titel;Testziel;Risiko;Anforderung;Priorität;Teststufe;Instanz;Rolle/Testkonto;Ausgangszustand;Prüfschritte;Testdaten;Sollergebnis;Demorechnung;Durchführung;Ist-Ergebnis;Status;Schweregrad;Datum;Commit;Workflow-Run;Bemerkung
+TC-001;Netto-Arbeitszeit berechnen;Z-01;R-01;F02, F06;P1;Unit;– (Tempus.Core);–;–;"1. Arbeitszeit.Netto(480, 750, 30) aufrufen.
+2. Arbeitszeit.Netto(0, 1440, 0) aufrufen.";"08:00–12:30, Pause 30; 00:00–24:00, Pause 0";Rückgabe 240 bzw. 1440 Minuten.;D-01;automatisiert;;;;;;;
+TC-002;Gültige Buchung speichern und wiederladen;Z-01;R-01;F01;P1;Api;lokal;tc-002 (P-VZ);"Frische Instanz; Testperson P-VZ über admin angelegt; Projekt «Kundenportal» vorhanden; keine Buchung am 03.11.2026.";"1. Als tc-002 anmelden.
+2. Buchung speichern.
+3. Journal November 2026 abrufen.";03.11.2026, 08:00–12:30, Pause 30, Projekt Kundenportal, Notiz «TC-002»;"Speichern 2xx. Journal enthält genau diese Buchung mit identischem Tag, Beginn, Ende, Pause, Projekt und Notiz; Netto 240 Minuten.";D-01;automatisiert;;;;;;;
+TC-003;Journal und Projektsumme weisen 240 Minuten aus;Z-01;R-01;F06, F15;P1;Api;lokal;tc-003 (P-VZ), admin;"Frische Instanz; admin legt Projekt «TC-Projekt-003» und Testperson P-VZ an.";"1. tc-003 bucht auf TC-Projekt-003.
+2. Journal November 2026 abrufen.
+3. Als admin Projektbericht November 2026 abrufen.";03.11.2026, 08:00–12:30, Pause 30;Journal: 240 Minuten. Projektbericht TC-Projekt-003: tc-003 mit 240 Minuten, Projektsumme 240 Minuten (Abnahmebeispiel PH F06).;D-01;automatisiert;;;;;;;
+TC-004;Eigene Buchung im offenen Monat ändern und löschen;Z-01;R-01;F01;P1;Api;lokal;tc-004 (P-VZ);Testperson P-VZ mit zwei Buchungen am 03.11.2026: 08:00–12:00 und 13:00–17:00, je Pause 0.;"1. Erste Buchung auf Ende 12:30 ändern.
+2. Journal abrufen.
+3. Zweite Buchung löschen.
+4. Journal abrufen.";Neues Ende 12:30;Nach 2: erste Buchung 08:00–12:30 mit 270 Minuten, zweite unverändert 240 Minuten. Nach 4: nur noch die erste Buchung mit 270 Minuten.;D-01;automatisiert;;;;;;;
+TC-005;Buchung über die Oberfläche erfassen und nach Neuladen prüfen;Z-01;R-01;F01, F06;P1;E2E;lokal;tc-005 (P-VZ);"Frische Instanz; Testperson P-VZ angelegt; Chrome ohne Fenster.";"1. Über die Anmeldeseite anmelden.
+2. Formular ausfüllen und speichern.
+3. Seite neu laden.
+4. Journal November 2026 nach Tag 03.11. filtern.";03.11.2026, 08:00, 12:30, Pause 30, Kundenportal;"Speichern ohne Fehlermeldung. Nach dem Neuladen steht die Buchung im Journal mit 240 Minuten (4:00 h); der Filter zeigt nur diesen Tag.";D-01;automatisiert;;;;;;;
+TC-006;Datum und Uhrzeit an den Grenzen einlesen;Z-02;R-02;F02;P1;Unit;– (Tempus.Core);–;–;"1. Arbeitszeit.Datum() mit jedem Datumswert aufrufen.
+2. Arbeitszeit.Minute() mit jedem Zeitwert aufrufen, 24:00 einmal als Ende (tagesende: true) und einmal als Beginn.";"Datum: 2000-01-01, 2099-12-31, 1999-12-31, 2100-01-01, 2026-13-01
+Zeit: 00:00, 23:59, 24:00, 25:00, 7:5";"2000-01-01 und 2099-12-31 gültig; 1999-12-31, 2100-01-01 und 2026-13-01 Fachfehler. 00:00 = 0, 23:59 = 1439, 24:00 als Ende = 1440; 24:00 als Beginn, 25:00 und 7:5 Fachfehler.";D-09;automatisiert;;;;;;;
+TC-007;Pause und Reihenfolge an den Grenzen;Z-02;R-02;F02;P1;Unit;– (Tempus.Core);–;–;1. Arbeitszeit.Netto(von, bis, pause) für jede Zeile der Testdaten aufrufen.;"(480, 720, 0); (480, 720, 239); (480, 720, 240); (480, 720, ?1); (480, 480, 0); (720, 480, 0)";"240; 1; Fachfehler (Pause = Anwesenheit); Fachfehler (Pause negativ); Fachfehler (Ende = Beginn); Fachfehler (Ende vor Beginn).";D-09;automatisiert;;;;;;;
+TC-008;Arbeitstag zwischen Eintritt und heute;Z-02;R-02;F02;P1;Api;lokal;tc-008 (P-VZ);"Testperson P-VZ mit Eintritt 01.10.2026; Lauf nach 00:40 Uhr.";"1. Je Testdatenzeile eine Buchung speichern.
+2. Journal Oktober und Dezember abrufen.";"a) 30.09.2026 08:00–12:00
+b) 01.10.2026 08:00–12:00
+c) morgen 08:00–12:00
+d) heute, Beginn jetzt ?30 min, Ende jetzt +5 min
+e) heute, Beginn jetzt ?30 min, Ende jetzt ?5 min";"a) abgewiesen; b) angenommen; c) abgewiesen; d) abgewiesen; e) angenommen. Im Journal stehen nur b und e.";D-09;automatisiert;;;;;;;
+TC-009;Arbeitstag vor dem Jahr 2000;Z-02;R-02;F02;P1;Api;lokal;tc-009, admin;admin legt Testperson tc-009 mit Eintritt 01.01.2000 und Wochenplan Mo–Fr 480 an.;"1. Buchung am 31.12.1999 speichern.
+2. Buchung am 01.01.2000 speichern.";31.12.1999 bzw. 01.01.2000, 08:00–12:00, Pause 0;"31.12.1999 abgewiesen; 01.01.2000 angenommen.";D-09;automatisiert;;;;;;;
+TC-010;Ende 24:00 ist zulässig;Z-02;R-02;F02;P1;Api;lokal;tc-010 (P-VZ);Testperson P-VZ angelegt.;"1. Buchung speichern.
+2. Journal November 2026 abrufen.";02.11.2026, 16:00–24:00, Pause 0;"Speichern 2xx; Journal zeigt 16:00–24:00 mit 480 Minuten.";D-01;automatisiert;;;;;;;
+TC-011;Notiz mit 300 und 301 Zeichen;Z-02;R-02;F01;P1;Api;lokal;tc-011 (P-VZ);Testperson P-VZ angelegt.;"1. Buchung mit 300 Zeichen Notiz speichern.
+2. Buchung an einem anderen Tag mit 301 Zeichen Notiz speichern.";"03.11. bzw. 04.11.2026, 08:00–12:00; Notiz «x» × 300 bzw. × 301";"300 Zeichen angenommen und vollständig gespeichert; 301 Zeichen abgewiesen.";D-09;automatisiert;;;;;;;
+TC-012;Überschneidung mit eigener Buchung, direkt anschliessende Intervalle;Z-02;R-02;F03;P1;Api;lokal;tc-012 (P-VZ);Testperson P-VZ mit Buchung 03.11.2026, 08:00–12:00.;"1. Je Testdatenzeile eine Buchung am 03.11.2026 speichern.
+2. Journal abrufen.";"a) 11:59–13:00
+b) 12:00–13:00
+c) 07:00–08:00";"a) abgewiesen; b) und c) angenommen. Journal am 03.11.: 07:00–08:00, 08:00–12:00, 12:00–13:00.";–;automatisiert;;;;;;;
+TC-013;Konflikt mit laufender Stempeluhr und bewilligter Abwesenheit;Z-02;R-02;F03;P1;Api;lokal;tc-013 (P-VZ), hr;"Testperson P-VZ; hr hat Ferien am 05.11.2026 bewilligt; Lauf nach 00:40 Uhr.";"1. Stempeluhr starten.
+2. Buchung heute von Startzeit ?30 min bis jetzt speichern.
+3. Buchung 05.11.2026 08:00–12:00 speichern.
+4. Buchung 04.11.2026 08:00–12:00 speichern.";siehe Prüfschritte;"2 abgewiesen (laufende Uhr); 3 abgewiesen (bewilligte ganztägige Abwesenheit); 4 angenommen.";–;automatisiert;;;;;;;
+TC-014;Stempeluhr starten, doppelt starten und verwerfen;Z-03;R-03;F04;P2;Api;lokal;tc-014 (P-VZ);"Testperson P-VZ; keine laufende Uhr.";"1. Uhr mit Projekt Kundenportal und Notiz starten.
+2. Zweite Uhr starten.
+3. Uhr verwerfen.
+4. Uhrstatus und Journal heute abrufen.";Projekt Kundenportal, Notiz «TC-014»;"1 2xx; 2 abgewiesen; 3 2xx; danach keine laufende Uhr und keine Buchung heute.";–;automatisiert;;;;;;;
+TC-015;Stoppen erst nach einer vollen Minute;Z-03;R-03;F04;P2;Api;lokal;tc-015 (P-VZ);"Testperson P-VZ; keine laufende Uhr; Lauf nach 00:02 Uhr.";"1. Uhr starten, Startzeit merken.
+2. Sofort stoppen.
+3. 61 Sekunden warten.
+4. Stoppen.
+5. Journal heute abrufen.";Projekt Kundenportal, Notiz «TC-015»;"2 abgewiesen, Uhr läuft weiter; 4 2xx. Genau eine Buchung heute ab der gespeicherten Startzeit, Pause 0, Projekt und Notiz übernommen, Netto mindestens 1 Minute.";–;automatisiert;;;;;;;
+TC-016;Stoppen über Mitternacht;Z-03;R-03;F05;P2;Api;lokal;tc-016 (P-VZ);"Testperson P-VZ; Uhr gestartet; danach in der Datenbank timers.day = gestern und fromMin = 1380 gesetzt (A-15).";"1. Stoppen mit Pause 15.
+2. Stoppen mit Pause 0.
+3. Journal gestern und heute abrufen.";Start gestern 23:00 (fromMin 1380);"1 abgewiesen, Meldung enthält «Pause», Uhr läuft weiter; 2 2xx. Zwei Buchungen: gestern 23:00–24:00 mit 60 Minuten, heute ab 00:00 bis Stoppzeit mit Netto = Minuten seit Mitternacht; beide mit Pause 0.";D-08;automatisiert;;;;;;;
+TC-017;Tageswert ohne Abwesenheit;Z-04;R-04;F08;P1;Unit;– (Tempus.Core);–;–;1. Arbeitszeit.Berechne(plan, arbeit, null) für jede Zeile aufrufen.;"(480, 540); (0, 120); (480, 0)";"Differenz +60; +120 (Arbeit an planfreiem Tag erhöht den Saldo); ?480. Soll jeweils gleich Plan, Gutschrift 0.";D-02;automatisiert;;;;;;;
+TC-018;Wochenplan an den Grenzen und vor Eintritt;Z-04;R-04;F07;P1;Api;lokal;admin;Testperson P-VZ mit Eintritt 01.10.2026.;"1. Je Testdatenzeile einen Wochenplan für die Testperson speichern.
+2. Gespeicherte Pläne abrufen.";"a) ab 01.12.2026: 480,480,480,480,480,0,0
+b) ab 07.12.2026: 1440,960,0,0,0,0,0
+c) ab 14.12.2026: 1441,0,0,0,0,0,0
+d) ab 14.12.2026: ?1,480,480,480,480,0,0
+e) ab 14.12.2026: 480,480,480,480,481,0,0
+f) ab 30.09.2026: 480,480,480,480,480,0,0";"a) angenommen (2400, 100 %); b) angenommen (Summe 2400); c), d), e) (Summe 2401) und f) (vor Eintritt) abgewiesen. Gespeichert sind nur a und b.";D-09;automatisiert;;;;;;;
+TC-019;Gleitzeitsaldo Teilzeit mit datiertem Planwechsel;Z-04;R-04;F07, F08, F12;P1;Api;lokal;tc-019 (P-TZ), admin;"admin legt Testperson P-TZ an (Eintritt 01.11.2026, Anfangssaldo +120, Plan A ab 01.11., Plan B ab 16.11.); Buchungen gemäss D-02.";"1. Buchungen gemäss D-02 speichern.
+2. Monatsauswertung November 2026 abrufen.
+3. Tageswerte 05.11. und 16.11. prüfen.";Siehe Demorechnung D-02;Vortrag 120, Arbeit 3480, Soll 7200, Monatsdifferenz ?3720, Endsaldo ?3600. Tageswert 05.11. = +120 (planfrei), 16.11. = 0 (Plan B).;D-02;automatisiert;;;;;;;
+TC-020;CSV-Export der Monatsauswertung;Z-04;R-04;F12;P1;Api;lokal;tc-020 (P-TZ);Wie TC-019 aufgebaut.;"1. CSV-Export November 2026 abrufen.
+2. Datei parsen.";Siehe Demorechnung D-02;"Semikolon als Trennzeichen, jeder Wert in Anführungszeichen, UTF-8 mit BOM; 30 Tageszeilen. Zeile 05.11.: Soll 0, Arbeit 120, Differenz 120. Summe Arbeit 3480, Summe Soll 7200, Saldo am 30.11. ?3600 (A-20).";D-02;automatisiert;;;;;;;
+TC-021;Tageswert je Abwesenheitsart (Abnahmebeispiel);Z-05;R-05;F11;P1;Unit;– (Tempus.Core);–;–;1. Arbeitszeit.Berechne(480, 0, art) für jede Abwesenheitsart aufrufen.;"Ferien; Krankheit; Gleitzeitabbau; Unbezahlter Urlaub; Sabbatical";Ferien und Krankheit: Soll 480, Gutschrift 480, Differenz 0. Gleitzeitabbau: Soll 480, Gutschrift 0, Differenz ?480. Unbezahlter Urlaub und Sabbatical: Soll 0, Gutschrift 0, Differenz 0.;D-03;automatisiert;;;;;;;
+TC-022;Abwesenheit beantragen und zurückziehen;Z-05;R-05;F09;P1;Api;lokal;tc-022 (P-VZ);"Testperson P-VZ mit Eintritt 01.10.2026; keine Anträge.";"1. Je Testdatenzeile a–d einen Ferienantrag stellen.
+2. Antrag c zurückziehen.
+3. Antrag e stellen.
+4. Anträge abrufen.";"a) 30.09.–01.10.2026
+b) 20.11.–19.11.2026
+c) 16.11.–17.11.2026
+d) 17.11.–18.11.2026
+e) 17.11.–18.11.2026";"a) abgewiesen (vor Eintritt); b) abgewiesen (umgekehrt); c) angenommen, 2 Tage; d) abgewiesen (Überschneidung). Rückzug 2xx. e) angenommen. Offen ist nur e.";–;automatisiert;;;;;;;
+TC-023;Nur bewilligte Abwesenheiten wirken;Z-05;R-05;F10, F11;P1;Api;lokal;tc-023 (P-VZ), hr;"Testperson P-VZ (Mo–Fr 480); Ferienantrag 18.11.2026 offen; keine Buchung am 18.11.";"1. Tageswert 18.11. lesen.
+2. hr bewilligt; Tageswert lesen.
+3. hr widerruft; Tageswert lesen.
+4. Neuer Antrag 18.11., hr lehnt ab; Tageswert lesen.";Ferien 18.11.2026;"1: ?480; 2: Gutschrift 480, Differenz 0; 3: ?480; 4: ?480.";D-03;automatisiert;;;;;;;
+TC-024;Bewilligung trotz Arbeitsbuchung im Zeitraum abgewiesen;Z-05;R-05;F10;P1;Api;lokal;tc-024 (P-VZ), hr;Testperson P-VZ mit Buchung 19.11.2026 08:00–12:00 und offenem Ferienantrag 19.11.2026.;"1. hr bewilligt.
+2. tc-024 löscht die Buchung.
+3. hr bewilligt erneut.";Ferien 19.11.2026;"1 abgewiesen, Antrag bleibt offen; 3 2xx, Antrag bewilligt.";–;automatisiert;;;;;;;
+TC-025;Eigener HR-Antrag nur durch Administration;Z-05;R-05;F10;P1;Api;lokal;hr, admin;Frische Instanz.;"1. hr beantragt eigene Ferien.
+2. hr bewilligt den eigenen Antrag.
+3. admin bewilligt den Antrag.";Ferien 21.12.2026;"2 abgewiesen; 3 2xx, Antrag bewilligt.";–;automatisiert;;;;;;;
+TC-026;Monatsabrechnung mit Abwesenheiten;Z-05;R-05;F11, F12;P1;Api;lokal;tc-026 (P-ABS), hr;"admin legt Testperson P-ABS an (Eintritt 01.11.2026, Saldo 0, Mo–Fr 480); Buchungen und Anträge gemäss D-04; hr bewilligt alle ausser 20.11.";"1. Buchungen und Anträge gemäss D-04 erfassen und entscheiden.
+2. Monatsauswertung November 2026 abrufen.";Siehe Demorechnung D-04;Vortrag 0, Arbeit 7260, bezahlte Abwesenheiten 1440, Soll 9600, Monatsdifferenz ?900, Endsaldo ?900.;D-04;automatisiert;;;;;;;
+TC-027;Projektsumme und Monatstotal nach Änderung;Z-06;R-06;F06, F12, F15;P1;Api;lokal;tc-027 (P-KOR), admin;"admin legt TC-Projekt-A, TC-Projekt-B und Testperson P-KOR an; drei Buchungen gemäss D-05.";"1. Projektbericht (admin) und Monatsauswertung November lesen.
+2. Buchung 04.11. auf 08:00–15:00, Pause 30 ändern.
+3. Projektbericht und Monatsauswertung erneut lesen.";Siehe Demorechnung D-05;"Vorher: A 720, B 240, Arbeit 960. Nachher: A 630, B 240, Arbeit 870; Projektsumme sichtbarer Projekte 870.";D-05;automatisiert;;;;;;;
+TC-028;Projektsumme und Monatstotal nach Löschung;Z-06;R-06;F06, F12, F15;P1;Api;lokal;tc-028 (P-KOR), admin;Wie TC-027 aufgebaut.;"1. Buchung 03.11. auf TC-Projekt-B löschen.
+2. Projektbericht und Monatsauswertung lesen.";Siehe Demorechnung D-05;A 720, B 0 (Projekt ohne Minuten von tc-028), Arbeit 720.;D-05;automatisiert;;;;;;;
+TC-029;HR-Stundenliste mit Abwesenheiten;Z-06;R-06;F18;P1;Api;lokal;tc-029 (P-ABS), hr;Wie TC-026 aufgebaut.;"1. hr ruft die Stundenliste November 2026 ab.
+2. hr exportiert sie als CSV.";Siehe Demorechnung D-04;Zeile tc-029: Arbeit 7260, Soll 9600, Gutschriften 1440, Unbezahlt 480, Monatsdifferenz ?900, Saldo ?900, Status Offen. CSV mit denselben Werten (A-20).;D-04;automatisiert;;;;;;;
+TC-030;Monat abschliessen: Voraussetzungen;Z-07;R-07;F13;P1;Api;lokal;tc-030 (P-VZ), hr;"Testperson P-VZ mit Eintritt 01.10.2026; offener Ferienantrag 23.11.2026.";"1. hr schliesst Dezember 2026 ab.
+2. September 2026.
+3. November 2026.
+4. Oktober 2026.
+5. November 2026.
+6. tc-030 zieht den Antrag zurück; hr schliesst November ab.";siehe Prüfschritte;"1 abgewiesen (nicht vergangen); 2 abgewiesen (vor Eintritt); 3 abgewiesen (Oktober offen); 4 2xx; 5 abgewiesen (offener Antrag); 6 2xx.";–;automatisiert;;;;;;;
+TC-031;Sperrwirkung des abgeschlossenen Monats;Z-07;R-07;F03, F07, F09, F13;P1;Api;lokal;tc-031 (P-VZ), admin;"Testperson P-VZ mit Buchung 03.11.2026 08:00–12:00; Oktober und November abgeschlossen.";"1. Buchung 04.11. anlegen.
+2. Buchung 03.11. ändern.
+3. Buchung 03.11. löschen.
+4. Antrag 24.11. stellen.
+5. admin: Wochenplan ab 01.11. ändern.
+6. Journal lesen.";siehe Prüfschritte;1–5 abgewiesen. Journal unverändert: genau eine Buchung 03.11. 08:00–12:00.;–;automatisiert;;;;;;;
+TC-032;Wiederöffnen ab jüngstem Monat, danach Korrektur möglich;Z-07;R-07;F14;P1;Api;lokal;tc-032 (P-VZ), hr;Wie TC-031 aufgebaut.;"1. hr öffnet Oktober.
+2. hr öffnet November.
+3. tc-032 ändert Buchung 03.11. auf Ende 12:30.";siehe Prüfschritte;"1 abgewiesen (nicht jüngster); 2 2xx; 3 2xx, Buchung mit 270 Minuten.";–;automatisiert;;;;;;;
+TC-033;Definitives Lohnblatt sperrt Wiederöffnung;Z-07;R-07;F14, F21;P1;Api;lokal;tc-033 (P-VZ), hr;"Testperson P-VZ; Oktober und November abgeschlossen; Lohnblatt November definitiv gespeichert.";"1. hr öffnet November.
+2. hr öffnet das Lohnblatt November.
+3. hr öffnet November.";siehe Prüfschritte;"1 abgewiesen; 2 2xx; 3 2xx.";–;automatisiert;;;;;;;
+TC-034;Lohn gemäss Abnahmebeispiel;Z-08;R-08;F19, F20;P1;Unit;– (Tempus.Core);–;–;1. Lohn.Berechne(eingabe, 480) aufrufen.;"Stundenlohn, Ansatz 30.00, Zulagen 20.00, Sozialbeiträge 35.00; Minuten 480 (450 Arbeit + 30 Gutschrift)";Basis 240.00, Brutto 260.00, Abzüge 35.00, Netto 225.00.;D-06;automatisiert;;;;;;;
+TC-035;Kaufmännische Rundung auf Rappen;Z-08;R-08;F19;P1;Unit;– (Tempus.Core);–;–;1. Lohn.Berechne() mit jeder Testdatenzeile aufrufen.;"a) Stundenlohn 33.33, 430 Minuten
+b) Stundenlohn 0.01, 30 Minuten";"a) Basis 238.87 (nicht 238.86); b) Basis 0.01 (nicht 0.00).";D-07;automatisiert;;;;;;;
+TC-036;Betragsgrenzen und nicht negatives Netto;Z-08;R-08;F20;P1;Unit;– (Tempus.Core);–;–;1. Lohn.Berechne() je Testdatenzeile aufrufen, übrige Werte wie TC-034.;"a) Zulagen 1 000 000.00
+b) Zulagen 1 000 000.01
+c) Zulagen 20.005
+d) Korrektur ?10.00
+e) Zulagen ?10.00
+f) Sozialbeiträge 260.00
+g) Sozialbeiträge 260.01";"a) gültig; b), c) Fachfehler; d) gültig, Brutto 250.00, Netto 215.00; e) Fachfehler; f) gültig, Netto 0.00; g) Fachfehler.";D-06;automatisiert;;;;;;;
+TC-037;Monatslohn ohne Umrechnung;Z-08;R-08;F19;P1;Unit;– (Tempus.Core);–;–;1. Lohn.Berechne() mit 0 und mit 9600 Minuten aufrufen.;Monatslohn, Ansatz 5000.00;Basis jeweils 5000.00 (A-16).;D-06;automatisiert;;;;;;;
+TC-038;Lohnblatt als Entwurf und definitiv speichern;Z-08;R-08;F19, F21;P1;Api;lokal;tc-038 (P-ABS), hr;"Wie TC-026 aufgebaut; November offen.";"1. hr speichert Entwurf November (Stundenlohn 30.00).
+2. hr speichert definitiv.
+3. hr schliesst November ab.
+4. hr speichert definitiv.
+5. hr ändert die Zulagen.";Stundenlohn 30.00, keine Zulagen und Abzüge;"1 2xx, Basis 4350.00; 2 abgewiesen (Monat offen); 3 2xx; 4 2xx, Stand definitiv; 5 abgewiesen.";D-04;automatisiert;;;;;;;
+TC-039;Mitarbeit: eigene Daten erlaubt, fremde verweigert;Z-09;R-09;PH S. 1, F01, Q02;P1;Rechte;Gruppenserver;nora.keller, elena.rossi;"Entrance-Zugang; ID einer Buchung von luca.meier vorab über elena.rossi ermittelt.";"1. nora.keller liest eigenes Journal und Zeitkonto.
+2. liest Journal von luca.meier.
+3. ändert die Buchung von luca.meier.
+4. löscht die Buchung von luca.meier.";Monat November 2026;"1 2xx; 2–4 kein 2xx (A-10).";–;automatisiert;;;;;;;
+TC-040;Mitarbeit: übergreifende Funktionen verweigert;Z-09;R-09;PH S. 1, F15, F18, F21, F22;P1;Rechte;Gruppenserver;nora.keller;Entrance-Zugang.;"1. Projektbericht abrufen.
+2. HR-Stundenliste abrufen.
+3. Lohnblatt luca.meier abrufen.
+4. Kontenliste abrufen.
+5. Konto anlegen.";"Monat November 2026; Konto «tc-040»";1–5 kein 2xx.;–;automatisiert;;;;;;;
+TC-041;Projektleitung: nur zugewiesene Projekte;Z-09;R-09;F15;P1;Rechte;Gruppenserver;samira.frei, andrea.schmid;"Entrance-Zugang; Projektzuordnung vorab über andrea.schmid gelesen.";"1. samira.frei ruft Projektbericht November ab.
+2. liest Journal nora.keller.
+3. liest Abwesenheiten nora.keller.
+4. liest Lohnblatt nora.keller.";Monat November 2026;"1 2xx, enthält genau die samira.frei zugewiesenen Projekte; 2–4 kein 2xx.";–;automatisiert;;;;;;;
+TC-042;Entwicklungsleitung: alle Projekte, keine Personaldaten;Z-09;R-09;F15;P1;Rechte;Gruppenserver;jonas.baumann;Entrance-Zugang.;"1. Projektbericht November abrufen.
+2. Journal nora.keller lesen.
+3. Lohnblatt nora.keller lesen.
+4. Offenen Antrag entscheiden.
+5. Monat einer Person abschliessen.";Monat November 2026;"1 2xx mit allen drei Projekten, auch ohne Buchungen; 2–5 kein 2xx.";–;automatisiert;;;;;;;
+TC-043;HR: Personaldaten erlaubt, Administration verweigert;Z-09;R-09;PH S. 1, F16, F22;P1;Rechte;Gruppenserver;elena.rossi;Entrance-Zugang.;"1. Journal nora.keller lesen.
+2. Stundenliste November lesen.
+3. Lohnblatt nora.keller lesen.
+4. Projektbericht abrufen.
+5. Konto anlegen.
+6. Wochenplan nora.keller ändern.
+7. Projekt anlegen.";Konto «tc-043», Projekt «TC-043»;"1–3 2xx; 4–7 kein 2xx.";–;automatisiert;;;;;;;
+TC-044;Administration: übergreifender Lesezugriff;Z-09;R-09;PH S. 1, F15, F17;P1;Rechte;Gruppenserver;andrea.schmid;Entrance-Zugang.;"1. Kontenliste.
+2. Projektbericht November.
+3. Stundenliste November.
+4. Journal nora.keller.
+5. Änderungsprotokoll nora.keller.";Monat November 2026;"1–5 2xx; Projektbericht mit allen Projekten.";–;automatisiert;;;;;;;
+TC-045;Ohne gültige Sitzung kein Zugriff;Z-09;R-09;Q02, F23;P1;Rechte;Gruppenserver;nora.keller;Entrance-Zugang (Basic Auth), aber keine Tempus-Sitzung.;"1. Journal, Projektbericht und Stundenliste ohne Anmeldung abrufen.
+2. nora.keller meldet sich an und ab.
+3. Journal mit der alten Sitzung abrufen.";–;"1 kein 2xx; 3 kein 2xx.";–;automatisiert;;;;;;;
+TC-046;Einsicht ins Änderungsprotokoll;Z-09;R-09;F17;P1;Rechte;Gruppenserver;nora.keller, mara.vogel, elena.rossi;Entrance-Zugang.;"1. nora.keller liest eigenes Protokoll.
+2. nora.keller liest Protokoll luca.meier.
+3. mara.vogel liest Protokoll nora.keller.
+4. elena.rossi liest Protokoll nora.keller.";–;"1 2xx; 2 kein 2xx; 3 kein 2xx; 4 2xx.";–;automatisiert;;;;;;;
+TC-047;Inhalt des Änderungsprotokolls;Z-09;R-09;F17;P1;Api;lokal;tc-047 (P-VZ), admin;Testperson P-VZ.;"1. tc-047 meldet sich an, erfasst, ändert und löscht eine Buchung.
+2. admin liest Protokoll tc-047.
+3. tc-047 erfasst und löscht 26 weitere Buchungen.
+4. admin liest Protokoll erneut.";03.11.2026 08:00–12:00, Änderung Ende 12:30;"Nach 2: neueste zuerst «gelöscht», «korrigiert», «erfasst» je mit Zeitpunkt, handelnder Person tc-047 und Aktion; kein Eintrag zur Anmeldung. Nach 4: genau 50 Einträge (A-19).";–;automatisiert;;;;;;;
+TC-048;Zu lange Pause: Meldung und Datenerhalt;Z-10;R-10;F02, Q03, Q06;P1;Api;lokal;tc-048 (P-VZ);Testperson P-VZ mit Buchung 03.11.2026 08:00–12:00.;"1. Journal November lesen (vorher).
+2. Buchung mit ungültiger Pause speichern.
+3. Journal lesen (nachher) und mit vorher vergleichen.";04.11.2026, 08:00–12:00, Pause 240;"Kein 2xx; Meldung vorhanden und enthält «Pause» (A-11); Journal nachher identisch mit vorher.";D-09;automatisiert;;;;;;;
+TC-049;Überschneidung: Meldung und Datenerhalt;Z-10;R-10;F03, Q03, Q06;P1;Api;lokal;tc-049 (P-VZ);Testperson P-VZ mit Buchung 03.11.2026 08:00–12:00.;"1. Journal lesen (vorher).
+2. Überlappende Buchung speichern.
+3. Journal lesen (nachher) und vergleichen.";03.11.2026, 10:00–14:00;"Kein 2xx; Meldung enthält «überschneid» (Gross-/Kleinschreibung egal); Journal nachher identisch.";–;automatisiert;;;;;;;
+TC-050;Ungültige Änderung einer bestehenden Buchung;Z-10;R-10;F02, Q06;P1;Api;lokal;tc-050 (P-VZ);Testperson P-VZ mit Buchung 03.11.2026 08:00–12:00, Notiz «original».;"1. Buchung lesen (vorher).
+2. Buchung auf Ende 07:00 ändern.
+3. Buchung lesen (nachher).";Ende 07:00;"Kein 2xx; Meldung enthält «Ende»; Buchung weiterhin 08:00–12:00 mit Notiz «original», keine Teiländerung.";–;automatisiert;;;;;;;
+TC-051;Fehlermeldung in der Oberfläche;Z-10;R-10;Q03;P1;E2E;lokal;tc-051 (P-VZ);Testperson P-VZ mit Buchung 03.11.2026 08:00–12:00 (über API angelegt).;"1. In der Oberfläche anmelden.
+2. Buchung mit ungültiger Pause erfassen und speichern.
+3. Journal November ansehen.";04.11.2026, 08:00–12:00, Pause 240;"Meldung sichtbar und enthält «Pause»; Journal zeigt weiterhin genau die Buchung 03.11.";D-09;automatisiert;;;;;;;
+TC-052;Zeitgleiche überlappende Buchungen;Z-11;R-11;Q06;P2;Api;lokal;tc-052 (P-VZ);Testperson P-VZ ohne Buchungen.;"1. 10 identische Buchungsanfragen gleichzeitig senden (Task.WhenAll).
+2. Journal lesen.";03.11.2026, 08:00–12:00, Pause 0;"Genau eine Anfrage 2xx, neun ohne 2xx; Journal enthält genau eine Buchung am 03.11.";–;automatisiert;;;;;;;
+TC-053;Antwortzeit und Stabilität unter Last;Z-11;R-11;Q06, S. 7;P2;Last (k6);Gruppenserver;10 Mitarbeit-Konten [ZUG];"Entrance-Zugang; Anzahl Buchungen der 10 Konten vor dem Lauf gezählt.";"1. k6 mit 10 virtuellen Personen während 5 Minuten: anmelden, Buchung erfassen (je Konto lückenlose 5-Minuten-Intervalle an einem vergangenen Tag), Journal laden, Monatsauswertung laden.
+2. Danach Buchungen zählen.";Lastsoll A-09;"p(95) der Antwortzeit < 2000 ms; Anteil fehlgeschlagener Anfragen 0 %; Zuwachs der Buchungen = Anzahl erfolgreicher Buchungsanfragen.";–;automatisiert;;;;;;;
+TC-054;Anmelden und Abmelden;Z-12;R-12;F23;P2;Api;lokal;nora;Frische Instanz.;"1. Anmelden mit falschem Passwort.
+2. Anmelden mit richtigem Passwort.
+3. Journal lesen.
+4. Abmelden.
+5. Journal mit derselben Sitzung lesen.";Demopasswort aus Secret;"1 kein 2xx; 2 2xx; 3 2xx; 4 2xx; 5 Status 401.";–;automatisiert;;;;;;;
+TC-055;Passwortwechsel;Z-12;R-12;F23;P2;Api;lokal;tc-055 (P-VZ);"Testperson P-VZ; zwei Sitzungen A und B angemeldet.";"1. In A Wechsel mit falschem bisherigem Passwort.
+2. Neues Passwort mit 9 Zeichen.
+3. mit 129 Zeichen.
+4. mit 10 Zeichen.
+5. Journal in Sitzung B lesen.
+6. Neu anmelden und Wechsel auf 128 Zeichen.";Passwörter mit 9, 10, 128, 129 Zeichen;"1–3 abgewiesen; 4 2xx; 5 Status 401; 6 2xx, Anmeldung mit 128-Zeichen-Passwort möglich.";D-09;automatisiert;;;;;;;
+TC-056;Anmeldebegrenzung nach zehn Fehlversuchen;Z-12;R-12;Q01;P2;Api;lokal;tc-056 (P-VZ);Testperson P-VZ, nicht angemeldet.;"1. 10 Anmeldungen mit falschem Passwort.
+2. Anmeldung mit richtigem Passwort.
+3. 121 Sekunden warten.
+4. Anmeldung mit richtigem Passwort.";–;"1 jeweils kein 2xx und nicht 429; 2 Status 429; 4 2xx (A-18).";–;automatisiert;;;;;;;
+TC-057;Konto anlegen: Login und Anfangssaldo;Z-12;R-12;F22;P2;Api;lokal;admin;Frische Instanz.;"1. Je Testdatenzeile ein Konto anlegen.
+2. Kontenliste lesen.";"a) Login «Test.User»
+b) «test user»
+c) «tc-057.a_1», Saldo 600000
+d) «tc-057.a_1» erneut
+e) «tc-057b», Saldo ?600000
+f) «tc-057c», Saldo 600001
+g) «tc-057d», Saldo ?600001";"a), b) abgewiesen (Format); c) angenommen; d) abgewiesen (vergeben); e) angenommen; f), g) abgewiesen.";D-09;automatisiert;;;;;;;
+TC-058;Person und Monat in Ansichten, doppelte Namen;Z-13;R-13;Q03;P3;E2E;lokal;hr, admin;admin legt zwei Testpersonen mit Anzeigename «Martina Müller» an (tc-058a, tc-058b).;1. hr öffnet Journal und Monatsauswertung von tc-058b für November 2026.;Anzeigename «Martina Müller»;Ansicht zeigt die Person eindeutig unterscheidbar (z. B. mit Login) und den Monat November 2026.;–;automatisiert;;;;;;;
+TC-059;Statusanzeigen für Monat und Stempeluhr;Z-13;R-13;Q03;P3;E2E;lokal;tc-059 (P-VZ);"Testperson P-VZ; Oktober abgeschlossen, November offen.";"1. Monatsansicht Oktober öffnen.
+2. November öffnen.
+3. Stempeluhr starten.
+4. Stoppen nach 61 Sekunden.";–;"1 Status «abgeschlossen»; 2 «offen»; 3 Uhr als laufend angezeigt; 4 nicht mehr laufend.";–;automatisiert;;;;;;;
