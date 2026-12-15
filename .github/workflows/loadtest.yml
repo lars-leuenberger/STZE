@@ -1,0 +1,140 @@
+name: loadtest
+
+# TC-053: load test with k6 against the group server. Manual start only, it takes about 8 minutes
+# and writes bookings (which it deletes again at the end).
+on:
+  workflow_dispatch:
+    inputs:
+      duration:
+        description: "Duration of the load phase (k6 format)"
+        default: "5m"
+
+permissions:
+  contents: write
+
+# Group server and report branch are shared with tests.yml: never run both at the same time.
+concurrency:
+  group: tempus-shared
+  cancel-in-progress: false
+
+jobs:
+  loadtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Europe/Zurich
+      TEMPUS_BASE_URL: ${{ vars.TEMPUS_BASE_URL }}
+      TEMPUS_ENTRANCE_USER: ${{ secrets.TEMPUS_ENTRANCE_USER }}
+      TEMPUS_ENTRANCE_PASSWORD: ${{ secrets.TEMPUS_ENTRANCE_PASSWORD }}
+      TEMPUS_GROUP_PASSWORD: ${{ secrets.TEMPUS_GROUP_PASSWORD }}
+      TEMPUS_LOAD_LOGINS: ${{ vars.TEMPUS_LOAD_LOGINS }}
+      LOAD_DURATION: ${{ inputs.duration }}
+      LOAD_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      LOAD_RESULTS_DIR: k6-results
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: grafana/setup-k6-action@v1
+
+      - name: k6 load test
+        id: k6
+        continue-on-error: true
+        env:
+          K6_WEB_DASHBOARD: "true"
+          K6_WEB_DASHBOARD_PORT: "-1" # write the HTML report, no live server
+          K6_WEB_DASHBOARD_EXPORT: k6-results/index.html
+        run: |
+          mkdir -p k6-results
+          k6 run tests/k6/tc-053-load.js
+
+      # Thresholds decide the exit code of k6. This step checks the last criterion:
+      # number of bookings found == number of successful booking requests.
+      - name: check booking count
+        id: oracle
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          test -f k6-results/summary.json || { echo "No summary.json (k6 did not finish)"; exit 1; }
+          jq -e '.oracle.ok' k6-results/summary.json >/dev/null \
+            || { jq '.oracle' k6-results/summary.json; echo "Booking count does not match"; exit 1; }
+
+      - name: publish report
+        id: report
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          set -euo pipefail
+          test -f k6-results/index.html || { echo "No k6 report found"; exit 1; }
+          if [ "$PUBLISH" != "true" ]; then echo "Not on main, report is not published."; exit 0; fi
+
+          REMOTE="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$REMOTE" report >/dev/null 2>&1; then
+            git clone --depth 1 --branch report "$REMOTE" site
+          else
+            git init -b report site
+            git -C site remote add origin "$REMOTE"
+          fi
+          touch site/.nojekyll
+
+          # only the k6 subpage is replaced, allure/ and coverage/ stay as they are
+          rm -rf site/k6
+          mkdir -p site/k6
+          cp k6-results/index.html k6-results/summary.json site/k6/
+
+          # link on the landing page (tests.yml writes it too, once /k6/ exists)
+          if [ -f site/index.html ] && ! grep -q 'href="k6/"' site/index.html; then
+            sed -i 's#</body>#<p><a href="k6/">Lasttest (k6, TC-053)</a></p>\n</body>#' site/index.html
+          fi
+
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git rev-parse --verify HEAD >/dev/null 2>&1; then
+            git commit --amend -m "report k6 ${GITHUB_SHA::7}"
+          else
+            git commit -m "report k6 ${GITHUB_SHA::7}"
+          fi
+          git push --force origin report
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: summary
+        if: ${{ !cancelled() }}
+        env:
+          OUT_K6: ${{ steps.k6.outcome }}
+          OUT_ORACLE: ${{ steps.oracle.outcome }}
+          REPORT_PUBLISHED: ${{ steps.report.outputs.published }}
+        run: |
+          {
+            echo "## Load test TC-053"
+            echo "Commit \`${GITHUB_SHA::7}\`, k6 thresholds: **$OUT_K6**, booking count: **$OUT_ORACLE**"
+            echo
+            if [ -f k6-results/summary.json ]; then
+              jq -r '"| Measure | Value | Target |\n|---|---|---|\n| p(95) response time | \(.p95 // 0 | floor) ms | < 2000 ms |\n| Failed requests | \((.failedRate // 0) * 100) % | 0 % |\n| Booking requests ok / found | \(.oracle.successfulBookingRequests) / \(.oracle.bookingsFound) | equal |\n| All requests | \(.requests) | – |"' k6-results/summary.json
+            else
+              echo "No summary.json, see the log of the k6 step."
+            fi
+            if [ "$REPORT_PUBLISHED" = "true" ]; then
+              echo
+              echo "**Report:** https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/k6/"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: k6-results
+          path: k6-results/**
+          if-no-files-found: warn
+
+      - name: error if step failed
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOMES: ${{ steps.k6.outcome }} ${{ steps.oracle.outcome }} ${{ steps.report.outcome }}
+        run: |
+          echo "Results (k6 oracle report): $OUTCOMES"
+          case " $OUTCOMES " in *" failure "*) exit 1 ;; esac

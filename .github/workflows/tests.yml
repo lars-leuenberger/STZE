@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Group server and report branch are shared with loadtest.yml: never run both at the same time.
+concurrency:
+  group: tempus-shared
+  cancel-in-progress: false
+
 jobs:
   tests:
     runs-on: ubuntu-latest
@@ -140,6 +145,7 @@ jobs:
           <p>Letzer Run: $(date -u '+%Y-%m-%d %H:%M UTC') - von commit <code>${GITHUB_SHA::7}</code></p>
           <p><a href="allure/">Test Report (Allure)</a></p>
           <p><a href="coverage/">Code coverage Report (unit tests)</a></p>
+          $([ -d site/k6 ] && echo '<p><a href="k6/">Lasttest (k6, TC-053)</a></p>' || true)
           </body></html>
           EOF
 
