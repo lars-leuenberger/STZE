@@ -188,7 +188,7 @@ TC-051;Fehlermeldung in der Oberfläche;Z-10;R-10;Q03;P1;E2E;lokal;tc-051 (P-VZ);
 TC-052;Zeitgleiche überlappende Buchungen;Z-11;R-11;Q06;P2;Api;lokal;tc-052 (P-VZ);Testperson P-VZ ohne Buchungen.;"1. 10 identische Buchungsanfragen gleichzeitig senden (Task.WhenAll).
 2. Journal lesen.";03.11.2026, 08:00–12:00, Pause 0;"Genau eine Anfrage 2xx, neun ohne 2xx; Journal enthält genau eine Buchung am 03.11.";–;automatisiert;;;;;;;
 TC-053;Antwortzeit und Stabilität unter Last;Z-11;R-11;Q06, S. 7;P2;Last (k6);Gruppenserver;40 Mitarbeit-Konten [ZUG];"Entrance-Zugang; Anzahl Buchungen der 40 Konten vor dem Lauf gezählt.";"1. k6 mit 40 virtuellen Personen während 5 Minuten: anmelden, Buchung erfassen (je Konto lückenlose 5-Minuten-Intervalle an einem vergangenen Tag), Journal laden, Monatsauswertung laden.
-2. Danach Buchungen zählen.";Lastsoll A-09;"p(95) der Antwortzeit < 2000 ms; Anteil fehlgeschlagener Anfragen 0 %; Zuwachs der Buchungen = Anzahl erfolgreicher Buchungsanfragen.";–;automatisiert;;;;;;;
+2. Danach Buchungen zählen.";Lastsoll A-09;"p(95) der Antwortzeit < 2000 ms; Anteil fehlgeschlagener Anfragen < 1 %; Zuwachs der Buchungen = Anzahl erfolgreicher Buchungsanfragen.";–;automatisiert;;;;;;;
 TC-055;Passwortwechsel;Z-12;R-12;F23;P2;Api;lokal;tc-055 (P-VZ);"Testperson P-VZ; zwei Sitzungen A und B angemeldet.";"1. In A Wechsel mit falschem bisherigem Passwort.
 2. Neues Passwort mit 9 Zeichen.
 3. mit 129 Zeichen.

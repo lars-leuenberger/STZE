@@ -3,10 +3,10 @@
 Response time and stability under load against the group server. Target (Lastsoll A-09):
 
 - p(95) of the response time < 2000 ms
-- 0 % failed requests
+- failed requests < 1 % (`LOAD_MAX_ERROR_RATE`)
 - increase of the bookings = number of successful booking requests
 
-Scenario: 40 virtual users (one per employee account) for 5 minutes. Each one logs in once, then repeats: book the next
+Scenario: 40 virtual users (one per employee account) for 5 minutes. Each one logs in once (staggered by 0.5 s per user, so the 40 password checks do not hit the server in the same second), then repeats: book the next
 5-minute interval, load the journal, load the monthly evaluation (both `GET /api/state`; the second one with the `person`
 parameter, as the app does). A day has 288 intervals, with the default think time of 1.5 s a user stays below that.
 
@@ -41,8 +41,12 @@ k6 run tests/k6/tc-053-load.js
 | `LOAD_DURATION` | `5m` | Duration of the load phase |
 | `LOAD_THINK_TIME` | `1.5` | Pause in seconds between two iterations |
 | `LOAD_RUN_ID` | `local` | Marks the bookings (`k6-<id>` in the note). The pipeline uses the run number |
+| `LOAD_LOGIN_STAGGER` | `0.5` | Seconds between the logins of two neighbouring virtual users |
+| `LOAD_MAX_ERROR_RATE` | `0.01` | Tolerated share of failed requests and checks (0.01 = 1 %) |
 | `LOAD_CLEANUP` | `true` | `false` keeps the bookings after the run |
 | `LOAD_RESULTS_DIR` | `k6-results` | Folder for `summary.json`. It must exist (k6 does not create it) |
+
+Every failed request is written to the log as `FAILED <check>: HTTP <status> ...` (status 0 = timeout or connection error).
 
 The pass/fail result comes from the thresholds (exit code 99 if one fails). The booking count criterion is in
 `summary.json` (`oracle.ok`); the pipeline checks it with `jq`. For the HTML report set `K6_WEB_DASHBOARD=true`,

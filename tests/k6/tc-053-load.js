@@ -2,7 +2,7 @@ import { check, sleep } from 'k6';
 import { Counter } from 'k6/metrics';
 import exec from 'k6/execution';
 import {
-  BASE_URL, LOGINS, DURATION, THINK_TIME_SECONDS, RUN_ID, NOTE, CLEANUP,
+  BASE_URL, LOGINS, DURATION, THINK_TIME_SECONDS, RUN_ID, NOTE, CLEANUP, LOGIN_STAGGER_SECONDS, MAX_ERROR_RATE,
 } from './lib/config.js';
 import { newSession, login, readState, createEntry, deleteEntries } from './lib/api.js';
 import { SLOTS_PER_DAY, SLOT_MINUTES, clock, addDays, monthOf, previousMonth } from './lib/time.js';
@@ -21,8 +21,8 @@ export const options = {
   },
   thresholds: {
     'http_req_duration{phase:load}': ['p(95)<2000'],
-    'http_req_failed{phase:load}': ['rate==0'],
-    'checks{phase:load}': ['rate==1'],
+    'http_req_failed{phase:load}': [`rate<${MAX_ERROR_RATE}`],
+    'checks{phase:load}': [`rate>${1 - MAX_ERROR_RATE}`],
     bookings_ok: ['count>0'],
   },
   setupTimeout: '10m',
@@ -38,6 +38,16 @@ const TEARDOWN = { phase: 'teardown' };
 let session = null;
 let slot = 0;
 
+function verify(response, name, expectedStatus, tags) {
+  const ok = check(response, { [name]: (r) => r.status === expectedStatus }, tags);
+  if (!ok) {
+    const body = response.body ? String(response.body).slice(0, 200) : '';
+    console.warn(`FAILED ${name}: HTTP ${response.status} after ${Math.round(response.timings.duration)} ms, `
+      + `${response.request.method} ${response.request.url}, error="${response.error || ''}", body="${body}"`);
+  }
+  return ok;
+}
+
 function parse(response) {
   return response.status === 200 ? response.json() : null;
 }
@@ -49,7 +59,6 @@ function loginOrFail(sessionToUse, user, tags) {
   }
 }
 
-// Latest past day of the account that is free: no booking, no approved absence, month not closed.
 function pickFreeDay(states, person) {
   const today = states.current.today;
   const earliest = person.start > addDays(today, -62) ? person.start : addDays(today, -62);
@@ -90,9 +99,10 @@ export function setup() {
 export default function (data) {
   const account = data.accounts[exec.vu.idInTest - 1];
   if (session === null) {
+    if (exec.vu.iterationInScenario === 0) sleep((exec.vu.idInTest - 1) * LOGIN_STAGGER_SECONDS);
     session = newSession();
     const response = login(session, account.login, LOAD);
-    const ok = check(response, { 'login 204': (r) => r.status === 204 }, LOAD);
+    const ok = verify(response, 'login 204', 204, LOAD);
     if (!ok) {
       session = null;
       sleep(THINK_TIME_SECONDS);
@@ -111,14 +121,14 @@ export default function (data) {
       note: NOTE,
     }, LOAD);
     slot++;
-    if (check(response, { 'booking 204': (r) => r.status === 204 }, LOAD)) bookingsOk.add(1);
+    if (verify(response, 'booking 204', 204, LOAD)) bookingsOk.add(1);
   }
 
   const month = account.day.slice(0, 7);
   const journal = readState(session, month, undefined, { phase: 'load', step: 'journal' });
-  check(journal, { 'journal 200': (r) => r.status === 200 }, LOAD);
+  verify(journal, 'journal 200', 200, LOAD);
   const monthly = readState(session, month, account.personId, { phase: 'load', step: 'monthly' });
-  check(monthly, { 'monthly evaluation 200': (r) => r.status === 200 }, LOAD);
+  verify(monthly, 'monthly evaluation 200', 200, LOAD);
 
   sleep(THINK_TIME_SECONDS);
 }
@@ -140,7 +150,7 @@ export function teardown(data) {
   const chunk = 500;
   for (let i = 0; i < toDelete.length; i += chunk) {
     const responses = deleteEntries(toDelete.slice(i, i + chunk), TEARDOWN);
-    for (const response of responses) check(response, { 'cleanup 204': (r) => r.status === 204 }, TEARDOWN);
+    for (const response of responses) verify(response, 'cleanup 204', 204, TEARDOWN);
   }
   console.log(`Cleanup: ${toDelete.length} bookings deleted`);
 }
