@@ -8,7 +8,6 @@ on:
 permissions:
   contents: write
 
-# Group server and report branch are shared with loadtest.yml: never run both at the same time.
 concurrency:
   group: tempus-shared
   cancel-in-progress: false

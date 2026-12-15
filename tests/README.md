@@ -8,7 +8,7 @@
 | `Tempus.Api.Tests` | `Api`, `AccessRights` | HTTP tests with `HttpClient`. `Api` runs against the local instance, `AccessRights` against the group server |
 | `Tempus.E2E.Tests` | `E2E` | Selenium (headless Chrome) against the local instance |
 | `Tempus.TestSupport` | – | Shared code: local instance startup (`TempusAppFixture`), `TempusApiClient`, `TestConfig` |
-| `k6` | – | Load test (added later, started manually) |
+| `k6` | – | Load test TC-053 with k6 against the group server (JavaScript, not part of `Tempus.sln`, started manually) |
 
 Every test method carries the traits `TC` (ID from the Excel), `Level` and `Priority`, and the ID in its display name. Everything is English except the display name, which stays German:
 
@@ -50,10 +50,12 @@ Results as a trx file: `--logger "trx;LogFileName=unit.trx" --results-directory 
 | File | Trigger | Content |
 | --- | --- | --- |
 | `.github/workflows/tests.yml` | daily 05:00 Swiss time, manual (`workflow_dispatch`) | Unit, API, E2E, access rights; one trx file per level in the artifact `test-results`; publishes the reports (see below) |
+| `.github/workflows/loadtest.yml` | manual only (`workflow_dispatch`) | k6 load test TC-053 (about 8 minutes, 40 virtual users), publishes `/k6/`. Shares a concurrency group with `tests.yml`, so both never run at the same time |
 | `.github/workflows/pr-check.yml` | pull request to `main` | build only; the job `build` is the required check |
 
 Repository variables (Settings, Secrets and variables, Actions, Variables): `TEMPUS_BASE_URL`, optional `TEMPUS_LOCAL_URL`.
 Secrets: `TEMPUS_DEMO_PASSWORD`, `TEMPUS_ENTRANCE_USER`, `TEMPUS_ENTRANCE_PASSWORD`, `TEMPUS_GROUP_PASSWORD`.
+The load test additionally needs the repository variable `TEMPUS_LOAD_LOGINS` (see [k6/README.md](k6/README.md)).
 
 ## Reports (GitHub Pages)
 
@@ -64,6 +66,7 @@ Every run of `tests.yml` on `main` publishes one site to the branch `report`:
 | `/` | Landing page with the links and the time of the last run |
 | `/allure/` | Allure 3 report of all levels, with trend history |
 | `/coverage/` | Code coverage of the unit tests (coverlet + ReportGenerator) |
+| `/k6/` | k6 report of the last load test (`loadtest.yml`, TC-053). Not part of Allure: k6 has no Allure format, pass/fail comes from the k6 thresholds |
 
 The link is also shown in the run summary. Runs started from another branch build the report but do not publish it.
 
