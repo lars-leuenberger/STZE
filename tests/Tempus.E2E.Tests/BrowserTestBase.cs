@@ -3,12 +3,16 @@ using System.Text;
 using Allure.Net.Commons;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Support.UI;
+using Tempus.TestSupport;
 
 namespace Tempus.E2E.Tests;
 
 public abstract class BrowserTestBase : IDisposable
 {
     protected IWebDriver Driver { get; }
+
+    protected WebDriverWait Wait => new(Driver, TimeSpan.FromSeconds(10));
 
     protected BrowserTestBase()
     {
@@ -22,6 +26,67 @@ public abstract class BrowserTestBase : IDisposable
         }
         Driver = new ChromeDriver(options);
     }
+
+    protected void SignIn(string baseUrl, string login)
+    {
+        Driver.Navigate().GoToUrl(baseUrl);
+        Wait.Until(d => d.FindElement(By.CssSelector("#loginform input[name='login']"))).SendKeys(login);
+        Driver.FindElement(By.CssSelector("#loginform input[name='password']")).SendKeys(TestConfig.DemoPassword);
+        Driver.FindElement(By.CssSelector("#loginform button")).Click();
+        Wait.Until(d => d.FindElement(By.CssSelector("nav[aria-label='Navigation']")));
+    }
+
+    protected void OpenTab(string title) =>
+        Driver.FindElement(By.XPath($"//nav[@aria-label='Navigation']//button[normalize-space()='{title}']")).Click();
+
+    protected void SetField(By by, string value)
+    {
+        var element = Driver.FindElement(by);
+        ((IJavaScriptExecutor)Driver).ExecuteScript(
+            "const e = arguments[0]; e.value = arguments[1];" +
+            "e.dispatchEvent(new Event('input', { bubbles: true }));" +
+            "e.dispatchEvent(new Event('change', { bubbles: true }));",
+            element, value);
+    }
+
+    protected void SelectMonth(string month)
+    {
+        SetField(By.Id("month"), month);
+        Wait.Until(d =>
+        {
+            try { return d.FindElement(By.CssSelector(".report-head")).GetAttribute("textContent")!.EndsWith(month); }
+            catch (StaleElementReferenceException) { return false; }
+        });
+    }
+
+    protected void SelectPerson(int personId)
+    {
+        var select = Driver.FindElement(By.Id("person"));
+        new SelectElement(select).SelectByValue(personId.ToString());
+        Wait.Until(d =>
+        {
+            try { return !select.Enabled; }
+            catch (StaleElementReferenceException) { return true; }
+        });
+    }
+
+    protected void OpenEntryForm(string day, string from, string to, int pause, string project)
+    {
+        Driver.FindElement(By.CssSelector("button[data-action='entry']")).Click();
+        Wait.Until(d => d.FindElement(By.CssSelector("#dialog[open] input[name='day']")));
+        SetField(By.CssSelector("#dialog input[name='day']"), day);
+        new SelectElement(Driver.FindElement(By.CssSelector("#dialog select[name='projectId']"))).SelectByText(project);
+        SetField(By.CssSelector("#dialog input[name='from']"), from);
+        SetField(By.CssSelector("#dialog input[name='to']"), to);
+        SetField(By.CssSelector("#dialog input[name='pause']"), pause.ToString());
+    }
+
+    protected void SubmitDialog() => Driver.FindElement(By.Id("submit")).Click();
+
+    protected string[][] JournalRows() =>
+        Driver.FindElements(By.CssSelector("#view table tbody tr"))
+            .Select(row => row.FindElements(By.TagName("td")).Select(c => c.GetAttribute("textContent")!.Trim()).ToArray())
+            .ToArray();
 
     protected void Run(Action test, [CallerMemberName] string name = "")
     {
