@@ -61,6 +61,7 @@ jobs:
         continue-on-error: true
         env:
           TEMPUS_DEMO_PASSWORD: ${{ secrets.TEMPUS_DEMO_PASSWORD }}
+          TEMPUS_LOCAL_DATA_DIR: ${{ runner.temp }}/tempus-data
         run: >
           dotnet test tests/Tempus.Api.Tests -c Release --no-build
           --filter "Level=Api"
