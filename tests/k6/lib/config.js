@@ -1,7 +1,7 @@
 function required(name) {
   const value = __ENV[name];
   if (!value) {
-    throw new Error(`Environment variable ${name} is not set (see tests/k6/README.md)`);
+    throw new Error(`Environment variable ${name} is not set (see tests/README.md)`);
   }
   return value;
 }
