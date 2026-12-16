@@ -83,10 +83,16 @@ public abstract class BrowserTestBase : IDisposable
 
     protected void SubmitDialog() => Driver.FindElement(By.Id("submit")).Click();
 
-    protected string[][] JournalRows() =>
-        Driver.FindElements(By.CssSelector("#view table tbody tr"))
-            .Select(row => row.FindElements(By.TagName("td")).Select(c => c.GetAttribute("textContent")!.Trim()).ToArray())
+    // Reads all cells in one script call: the UI re-renders the table, so separate calls can hit stale elements.
+    protected string[][] JournalRows()
+    {
+        var rows = (IReadOnlyCollection<object>)((IJavaScriptExecutor)Driver).ExecuteScript(
+            "return Array.from(document.querySelectorAll('#view table tbody tr'), " +
+            "row => Array.from(row.querySelectorAll('td'), cell => cell.textContent.trim()));")!;
+        return rows
+            .Select(row => ((IReadOnlyCollection<object>)row).Cast<string>().ToArray())
             .ToArray();
+    }
 
     protected void Run(Action test, [CallerMemberName] string name = "")
     {

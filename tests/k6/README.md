@@ -14,7 +14,7 @@ parameter, as the app does). A day has 288 intervals, with the default think tim
 
 | File | Content |
 | --- | --- |
-| `tc-053-load.js` | Scenario, thresholds, `setup`, `teardown`, `handleSummary` |
+| `load.js` | Scenario, thresholds, `setup`, `teardown`, `handleSummary` |
 | `lib/config.js` | Environment variables |
 | `lib/api.js` | Tempus API calls (login, state, create and delete booking) |
 | `lib/time.js` | Date and time helpers |
@@ -31,7 +31,7 @@ $env:TEMPUS_GROUP_PASSWORD = "..."
 $env:TEMPUS_LOAD_LOGINS = "login1,login2,..."  # 40 employee accounts
 $env:LOAD_DURATION = "30s"                     # optional, default 5m
 New-Item -ItemType Directory -Force k6-results | Out-Null
-k6 run tests/k6/tc-053-load.js
+k6 run tests/k6/load.js
 ```
 
 | Variable | Default | Meaning |
