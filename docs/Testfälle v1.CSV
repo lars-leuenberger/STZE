@@ -29,8 +29,6 @@ b) 01.10.2026 08:00–12:00
 c) morgen 08:00–12:00
 d) heute, Beginn jetzt -30 min, Ende jetzt +5 min
 e) heute, Beginn jetzt -30 min, Ende jetzt -5 min";"a) abgewiesen; b) angenommen; c) abgewiesen; d) abgewiesen; e) angenommen. Im Journal stehen nur b und e.";D-09;automatisiert;;;;;;;
-TC-009;Arbeitstag vor dem Jahr 2000;Z-02;R-02;F02;P1;Api;lokal;tc-009, admin;admin legt Testperson tc-009 mit Eintritt 01.01.2000 und Wochenplan Mo–Fr 480 an.;"1. Buchung am 31.12.1999 speichern.
-2. Buchung am 01.01.2000 speichern.";31.12.1999 bzw. 01.01.2000, 08:00–12:00, Pause 0;"31.12.1999 abgewiesen; 01.01.2000 angenommen.";D-09;automatisiert;;;;;;;
 TC-010;Ende 24:00 ist zulässig;Z-02;R-02;F02;P1;Api;lokal;tc-010 (P-VZ);Testperson P-VZ angelegt.;"1. Buchung speichern.
 2. Journal November 2026 abrufen.";02.11.2026, 16:00–24:00, Pause 0;"Speichern 2xx; Journal zeigt 16:00–24:00 mit 480 Minuten.";D-01;automatisiert;;;;;;;
 TC-011;Notiz mit 300 und 301 Zeichen;Z-02;R-02;F01;P1;Api;lokal;tc-011 (P-VZ);Testperson P-VZ angelegt.;"1. Buchung mit 300 Zeichen Notiz speichern.

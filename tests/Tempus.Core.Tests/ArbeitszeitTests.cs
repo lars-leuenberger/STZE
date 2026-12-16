@@ -207,6 +207,7 @@ public class ArbeitszeitTests
     {
         Assert.Equivalent(
             new[] { "Ferien", "Krankheit", "Gleitzeitabbau", "Unbezahlter Urlaub", "Sabbatical" },
-            Arbeitszeit.Abwesenheitsarten);
+            Arbeitszeit.Abwesenheitsarten,
+            strict: true);
     }
 }

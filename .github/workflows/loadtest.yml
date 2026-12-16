@@ -42,7 +42,7 @@ jobs:
           K6_WEB_DASHBOARD_EXPORT: k6-results/index.html
         run: |
           mkdir -p k6-results
-          k6 run tests/k6/tc-053-load.js
+          k6 run tests/k6/load.js
 
       # Thresholds decide the exit code of k6. This step checks the last criterion:
       # number of bookings found == number of successful booking requests.
@@ -83,7 +83,7 @@ jobs:
 
           # link on home page
           if [ -f site/index.html ] && ! grep -q 'href="k6/"' site/index.html; then
-            sed -i 's#</body>#<p><a href="k6/">Lasttest (k6, TC-053)</a></p>\n</body>#' site/index.html
+            sed -i 's#</body>#<p><a href="k6/">Lasttest Report (k6)</a></p>\n</body>#' site/index.html
           fi
 
           cd site
@@ -107,7 +107,7 @@ jobs:
         run: |
           {
             echo "## Lasttest Summary"
-            echo "Commit \`${GITHUB_SHA::7}\`, k6 thresholds: **$OUT_K6**, booking count: **$OUT_ORACLE**"
+            echo "Commit \`${GITHUB_SHA::7}\`"
             echo
             if [ -f k6-results/summary.json ]; then
               jq -r '"| Metrik | Wert | Ziel |\n|---|---|---|\n| p(95) response time | \(.p95 // 0 | floor) ms | < 2000 ms |\n| Failed requests | \((.failedRate // 0) * 100 | . * 1000 | round / 1000) % | < 1 % |\n| Booking requests ok / found | \(.oracle.successfulBookingRequests) / \(.oracle.bookingsFound) | equal |\n| All requests | \(.requests) | – |"' k6-results/summary.json
