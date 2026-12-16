@@ -166,7 +166,7 @@ public sealed class BookingApiTests(TempusAppFixture app)
             .Select(_ => LocalApp.SaveEntryAsync(api, "2026-11-03", "08:00", "12:00", projectId)));
 
         Assert.Equal(1, responses.Count(r => r.IsSuccessStatusCode));
-        Assert.Equal(9, responses.Count(r => !r.IsSuccessStatusCode));
+        Assert.Equal(9, responses.Count(r => !r.IsSuccessStatusCode && !LocalApp.IsServerError(r)));
         Assert.Single(await LocalApp.EntriesAsync(api));
     }
 

@@ -47,7 +47,6 @@ public sealed class BalanceApiTests(TempusAppFixture app)
     [AllureSeverity(SeverityLevel.critical)]
     public async Task PartTimeBalance_WithDatedPlanChange_MatchesDemoCalculation()
     {
-        // D-02: plan A (Mon-Wed 480) from 01.11., plan B (Mon-Thu 480) from 16.11., opening balance +120
         var personId = await LocalApp.CreatePersonAsync(app.BaseUrl, "tc-019", "2026-11-01", opening: 120, plan: [480, 480, 480, 0, 0, 0, 0]);
         using (var admin = await LocalApp.SignInAsync(app.BaseUrl, "admin"))
             LocalApp.AssertAccepted(
@@ -63,17 +62,15 @@ public sealed class BalanceApiTests(TempusAppFixture app)
         var state = await LocalApp.ReadStateAsync(api);
         var summary = state.GetProperty("summary");
         Assert.Equal(
-            (carry: 120, actual: 3480, target: 7200, delta: -3720, balance: -3600),
+            (120, 3480, 7200, -3720, -3600),
             (summary.GetProperty("carry").GetInt32(), summary.GetProperty("actual").GetInt32(), summary.GetProperty("target").GetInt32(),
                 summary.GetProperty("delta").GetInt32(), summary.GetProperty("balance").GetInt32()));
 
-        // work on a day without plan raises the balance, plan B applies from 16.11.
         var thursday = LocalApp.DayRow(state, "2026-11-05");
         Assert.Equal((0, 120, 120), (thursday.GetProperty("soll").GetInt32(), thursday.GetProperty("arbeit").GetInt32(), thursday.GetProperty("delta").GetInt32()));
         var planB = LocalApp.DayRow(state, "2026-11-16");
         Assert.Equal((480, 480, 0), (planB.GetProperty("soll").GetInt32(), planB.GetProperty("arbeit").GetInt32(), planB.GetProperty("delta").GetInt32()));
 
-        // the day rows (basis of the CSV export, which the browser builds) add up to the summary
         var days = state.GetProperty("days").EnumerateArray().ToArray();
         Assert.Equal(30, days.Length);
         Assert.Equal(3480, days.Sum(d => d.GetProperty("arbeit").GetInt32()));
