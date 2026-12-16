@@ -28,5 +28,22 @@ public sealed class TempusApiClient : IDisposable
 
     public Task<HttpResponseMessage> GetAsync(string path) => _http.GetAsync(path.TrimStart('/'));
 
+    public Task<HttpResponseMessage> GetWithCookieAsync(string path, string cookie)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, path.TrimStart('/'));
+        request.Headers.Add("Cookie", cookie);
+        return _http.SendAsync(request);
+    }
+
+    public Task<HttpResponseMessage> PostAsync(string path, object body) =>
+        _http.PostAsJsonAsync(path.TrimStart('/'), body);
+
+    public Task<HttpResponseMessage> PutAsync(string path, object body) =>
+        _http.PutAsJsonAsync(path.TrimStart('/'), body);
+
+    public Task<HttpResponseMessage> DeleteAsync(string path) => _http.DeleteAsync(path.TrimStart('/'));
+
+    public Task<HttpResponseMessage> LogoutAsync() => _http.PostAsync("api/logout", null);
+
     public void Dispose() => _http.Dispose();
 }

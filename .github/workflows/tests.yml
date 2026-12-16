@@ -2,11 +2,15 @@ name: tests
 
 on:
   schedule:
-    - cron: "0 4 * * *"      # daily 04:00 UTC
-  workflow_dispatch:         # manual start
+    - cron: "17 3 * * *" # daily 03:17 UTC
+  workflow_dispatch: # manual start
 
 permissions:
   contents: write
+
+concurrency:
+  group: tempus-shared
+  cancel-in-progress: false
 
 jobs:
   tests:
@@ -61,6 +65,7 @@ jobs:
         continue-on-error: true
         env:
           TEMPUS_DEMO_PASSWORD: ${{ secrets.TEMPUS_DEMO_PASSWORD }}
+          TEMPUS_LOCAL_DATA_DIR: ${{ runner.temp }}/tempus-data
         run: >
           dotnet test tests/Tempus.Api.Tests -c Release --no-build
           --filter "Level=Api"
@@ -133,8 +138,15 @@ jobs:
           cat > site/index.html <<EOF
           <!doctype html>
           <html lang="de"><head><meta charset="utf-8"><title>Tempus Test Report</title>
+          <style>body{font-family:calibri,sans-serif;display:flex;flex-direction:column;align-items:center}</style>
+          <html lang="de"><head><meta charset="utf-8"><title>Tempus Test Report</title>
           <style>body{font-family:calibri,sans-serif;display:flex;flex-direction:column;align-itmes:center}</style>
           </head><body>
+          <h1>Tempus Test Report</h1>
+          <p>Letzer Run: $(date -u '+%Y-%m-%d %H:%M UTC') - von commit <code>${GITHUB_SHA::7}</code></p>
+          <p><a href="allure/">Test Report (Allure)</a></p>
+          <p><a href="coverage/">Code coverage Report (unit tests)</a></p>
+          $([ -d site/k6 ] && echo '<p><a href="k6/">Lasttest (k6, TC-053)</a></p>' || true)
           <h1>Tempus Test Report</h1>
           <p>Letzer Run: $(date -u '+%Y-%m-%d %H:%M UTC') - von commit <code>${GITHUB_SHA::7}</code></p>
           <p><a href="allure/">Test Report (Allure)</a></p>

@@ -14,12 +14,15 @@ public sealed class TempusAppFixture : IAsyncLifetime
 
     public string BaseUrl { get; private set; } = "";
 
+    public string? DataDir { get; private set; }
+
     public async Task InitializeAsync()
     {
         var external = TestConfig.Optional("TEMPUS_LOCAL_URL");
         if (external != null)
         {
             BaseUrl = external.TrimEnd('/');
+            DataDir = TestConfig.Optional("TEMPUS_LOCAL_DATA_DIR");
             await WaitUntilReachableAsync(TimeSpan.FromSeconds(30));
             return;
         }
@@ -27,6 +30,7 @@ public sealed class TempusAppFixture : IAsyncLifetime
         var root = FindRepositoryRoot();
         _dataDir = Path.Combine(Path.GetTempPath(), "TempusTests_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(_dataDir);
+        DataDir = _dataDir;
         File.Copy(Path.Combine(root, "Demodaten", "tempus.sqlite3"), Path.Combine(_dataDir, "tempus.sqlite3"));
 
         int port = GetFreePort();
