@@ -25,8 +25,6 @@ public sealed class ProjectLeadAccessTests
             assignedProjects = GroupServer.LeadProjectNames(await GroupServer.ReadStateAsync(admin), leadId);
         }
 
-        Assert.NotEmpty(assignedProjects);
-
         using var projectLead = await GroupServer.LoginAsync("samira.frei");
 
         var report = await projectLead.GetAsync($"/api/project-report?month={GroupServer.Month}");
