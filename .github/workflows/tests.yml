@@ -144,7 +144,7 @@ jobs:
           <p>Letzer Run: $(date -u '+%Y-%m-%d %H:%M UTC') - von commit <code>${GITHUB_SHA::7}</code></p>
           <p><a href="allure/">Test Report (Allure)</a></p>
           <p><a href="coverage/">Code Coverage Report (Coverlet)</a></p>
-          $([ -d site/k6 ] && echo '<p><a href="k6/">Lasttest Report (k6)</a></p>' || true)
+          $([ -d site/k6 ] && echo '<p><a href="k6/">Lasttest Report (k6)</a><br><small>Hinweis: Der Lasttest läuft nicht in dieser Pipeline, sondern wird manuell über den separaten Workflow «loadtest» gestartet. Der Report zeigt den letzten manuellen Lauf.</small></p>' || true)
           </body></html>
           EOF
 
