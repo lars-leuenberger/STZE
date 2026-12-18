@@ -41,7 +41,6 @@ Everything is English except the display name, which is German and starts with t
 - Api and E2E test classes belong to the collection `TempusAppCollection`, which provides the local instance.
 - Tests that need the group server use `[RequiresEnvFact(...)]` instead of `[Fact]`.
 - Tests that depend on the current time of day use `[TimeOfDayFact(earliest, latest)]` and are skipped outside that window.
-- `TC-901` is a smoke test for the pipeline and has no test case in the CSV.
 
 ## Configuration
 
@@ -172,7 +171,7 @@ Required settings (Settings, Secrets and variables, Actions):
 
 ## Reports (GitHub Pages)
 
-Runs on `main` publish to the branch `report`:
+Runs on `main` publish the testresults to the branch `report`. From which it gets deployed to [Tempus Test Report](https://lars-leuenberger.github.io/STZE/):
 
 | URL path | Content | Published by |
 | --- | --- | --- |
@@ -181,9 +180,7 @@ Runs on `main` publish to the branch `report`:
 | `/coverage/` | Code coverage of the unit tests (coverlet + ReportGenerator) | `tests.yml` |
 | `/k6/` | k6 report of the last load test. Not part of Allure, as k6 has no Allure format | `loadtest.yml` |
 
-The link to the site is shown in the run summary. Runs from another branch do not publish anything.
-
-**One-time setup:** after the first run on `main` has created the branch `report`, open Settings, Pages, and choose "Deploy from a branch", branch `report`, folder `/ (root)`.
+The link to the site is also shown in the run summary together with a quick overview. Runs from another branch do not publish anything.
 
 How it works:
 

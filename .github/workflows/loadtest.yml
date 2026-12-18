@@ -83,7 +83,7 @@ jobs:
 
           # link on home page
           if [ -f site/index.html ] && ! grep -q 'href="k6/"' site/index.html; then
-            sed -i 's#</body>#<p><a href="k6/">Lasttest Report (k6)</a></p>\n</body>#' site/index.html
+            sed -i 's#</body>#<p><a href="k6/">Lasttest Report (k6)</a><br><small>Hinweis: Der Lasttest läuft nicht in dieser Pipeline, sondern wird manuell über den separaten Workflow «loadtest» gestartet. Der Report zeigt den letzten manuellen Lauf.</small></p>\n</body>#' site/index.html
           fi
 
           cd site
