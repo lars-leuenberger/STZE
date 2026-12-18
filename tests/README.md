@@ -95,7 +95,7 @@ The first three are k6 thresholds (exit code 99 if one fails). The booking count
 
 ### Scenario
 
-One virtual user per login in `TEMPUS_LOAD_LOGINS` (40 employee accounts), for 5 minutes by default. Each user logs in once (staggered by 0.5 s per user, so the password checks do not hit the server in the same second), then repeats:
+One virtual user per login in `TEMPUS_LOAD_LOGINS` (40 employee accounts), for 5 minutes by default (duration can be changed at start). Each user logs in once (staggered by 0.5 s per user, so the password checks do not hit the server in the same second), then repeats:
 
 1. Book the next 5-minute interval
 2. Load the journal (`GET /api/state`)
