@@ -12,7 +12,15 @@ public abstract class BrowserTestBase : IDisposable
 {
     protected IWebDriver Driver { get; }
 
-    protected WebDriverWait Wait => new(Driver, TimeSpan.FromSeconds(10));
+    protected WebDriverWait Wait
+    {
+        get
+        {
+            var wait = new WebDriverWait(Driver, TimeSpan.FromSeconds(10));
+            wait.IgnoreExceptionTypes(typeof(StaleElementReferenceException));
+            return wait;
+        }
+    }
 
     protected BrowserTestBase()
     {
